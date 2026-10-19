@@ -1,6 +1,6 @@
 # Creator edges: research and build plan
 
-Thirteen ideas to make ListenUp Studio the better choice for creators: what's already built, what research says about each one, and a phased plan to build the rest.
+Thirteen ideas to make voiceCraftee Studio the better choice for creators: what's already built, what research says about each one, and a phased plan to build the rest.
 
 - **Researched:** 9 October 2026. The editor hand-off pack and platform loudness were added later the same day.
 - **Status:** 🟡 Proposed. Nothing here is built yet, and each phase waits for your go-ahead.
@@ -13,11 +13,11 @@ Competitors' prices and platform rules change often. Check them again before usi
 ## In short
 
 - **About a third of this is already built.** Fixing one sentence, typed directions, free voices on the phone, and Studio packs that never expire all exist. Those ideas mainly need finishing and promoting.
-- **Some of the pitch doesn't hold up.** ElevenLabs already gives two free regenerations in Studio and lets creators re-voice only the words they select. "Big companies won't copy this" is not a safe line. The claims ListenUp can make are below.
+- **Some of the pitch doesn't hold up.** ElevenLabs already gives two free regenerations in Studio and lets creators re-voice only the words they select. "Big companies won't copy this" is not a safe line. The claims voiceCraftee can make are below.
 - **One gap breaks a headline today.** Studio packs never expire, but MP3 export needs Plus or Pro (`exports.service.ts`). Someone who buys a pack without subscribing can voice a script but can't download it. Fixing that is the first build.
 - **A bigger problem than model updates:** Gemini voices drift *between requests*. Google has acknowledged this for the 3.8 TTS models. A "voice that never changes" needs a match check on every take, not only a pinned model.
-- **Music and effects files need music first.** ListenUp has no music or sound-effects layer, only vocal sounds (laugh, sigh, breath) inside the voice. The rest of the editor hand-off pack can come much earlier: one voice track per character, and a timeline file that opens in Premiere and DaVinci Resolve.
-- **Loudness: CapCut already levels clips and lowers music under speech,** so the edge is narrower than "almost nobody does this". It still matters when ListenUp's file is the final audio: YouTube turns loud videos down to about −14 LUFS but never turns quiet ones up. Today's exports aren't levelled at all, and parts in different voices or takes can differ in volume.
+- **Music and effects files need music first.** voiceCraftee has no music or sound-effects layer, only vocal sounds (laugh, sigh, breath) inside the voice. The rest of the editor hand-off pack can come much earlier: one voice track per character, and a timeline file that opens in Premiere and DaVinci Resolve.
+- **Loudness: CapCut already levels clips and lowers music under speech,** so the edge is narrower than "almost nobody does this". It still matters when voiceCraftee's file is the final audio: YouTube turns loud videos down to about −14 LUFS but never turns quiet ones up. Today's exports aren't levelled at all, and parts in different voices or takes can differ in volume.
 
 ---
 
@@ -37,7 +37,7 @@ Competitors' prices and platform rules change often. Check them again before usi
 | 10 | Client approval links | ❌ (there's no web page yet) | ✅ Yes: the client's comment lands on a part, and only that part is redone | 5 |
 | 11 | Editor hand-off pack: separate voice, music and effects files, plus a timing map | 🟡 Subtitles, single parts and the script as text. No music or effects, and no timeline file | ✅ Yes: the voice tracks and timing map first, music and effects later | 4, 7 |
 | 12 | Works offline | ✅ Mostly: phone voices, Natural on the phone, offline listening | 🟡 The gaps are Studio (needs internet) and Bangla (Kokoro has none) | 6 |
-| 13 | Loudness right for each platform | ❌ Parts are joined as they are, with nothing levelled | 🟡 CapCut has it inside the editor. Real for audio published as it comes out of ListenUp | 4, 7 |
+| 13 | Loudness right for each platform | ❌ Parts are joined as they are, with nothing levelled | 🟡 CapCut has it inside the editor. Real for audio published as it comes out of voiceCraftee | 4, 7 |
 
 ---
 
@@ -92,7 +92,7 @@ Competitors' prices and platform rules change often. Check them again before usi
 - Gemini returns no word timings, and its voice can change between requests (see idea 6), so a word recorded on its own may not match the words around it.
 - Word timings can come from forced alignment. torchaudio's MMS aligner covers more than 1,100 languages, Bengali included.
 
-**Verdict:** not unique, but ListenUp can do it cheaper and in Bangla. Build it in three steps, and ship each only if it sounds right:
+**Verdict:** not unique, but voiceCraftee can do it cheaper and in Bangla. Build it in three steps, and ship each only if it sounds right:
 1. **Pronunciation fixes re-voice only the sentences that contain the word**, using the existing sentence splice. Small, no new technology.
 2. **Fix a phrase:** re-voice the shortest stretch between pauses around the word (commas leave small pauses), using the same splice.
 3. **True one-word fix:** record the whole sentence again, so the word keeps its natural tone, then cut out only that word using forced alignment. Charge for the sentence's seconds. Ship only if a blind listening test can't hear the join.
@@ -143,7 +143,7 @@ Competitors' prices and platform rules change often. Check them again before usi
 
 **Research:**
 - Google lists the stable models `gemini-3.8-flash-tts` and `gemini-3.8-flash-lite-tts` with no shutdown date. Shutdown dates are announced ahead of time.
-- **The bigger risk is drift.** Developers report that a Gemini voice can sound different between separate requests, and switch tone partway through long audio. Google acknowledged this for 3.8 Flash and Flash-Lite TTS. ListenUp's own tests found the same in October: voicing lines separately made the voice audibly change.
+- **The bigger risk is drift.** Developers report that a Gemini voice can sound different between separate requests, and switch tone partway through long audio. Google acknowledged this for 3.8 Flash and Flash-Lite TTS. voiceCraftee's own tests found the same in October: voicing lines separately made the voice audibly change.
 - Kokoro's weights are open and are stored on the phone and on your own server, so a Natural voice can stay exactly the same for good.
 - Speaker-embedding models (for example ECAPA-TDNN) score how alike two voices sound. Above 0.8 is very likely the same speaker.
 
@@ -162,7 +162,7 @@ Competitors' prices and platform rules change often. Check them again before usi
 - **YouTube:**
   - On 15 July 2025, YouTube renamed "repetitious content" to "inauthentic content". It demonetizes mass-produced, templated videos, such as word-for-word text-to-speech over stock slides. AI narration on its own is not the problem.
   - YouTube asks for its "altered or synthetic content" label on realistic content that could be mistaken for real. Cloning your own voice for voiceovers is exempt.
-  - Whether a stock AI narrator needs the label isn't spelled out, so ListenUp should remind and link, not decide.
+  - Whether a stock AI narrator needs the label isn't spelled out, so voiceCraftee should remind and link, not decide.
 - **TikTok:** realistic synthetic voices need a label.
 - **Meta:**
   - Ads with AI audio must be labelled.
@@ -210,7 +210,7 @@ Competitors' prices and platform rules change often. Check them again before usi
 **Build:** in the same "Check script" panel, rules only, at no AI cost:
 - **Opening:** the first 25 words (does it promise or ask something?), and stock lines like "In this video we will…".
 - **Long sentences:** over about 25 words; Bangla gets its own limit.
-- **Slow parts, measured from the real audio:** words a minute per part, compared with the creator's own average. ListenUp already knows each part's length, which most script tools don't.
+- **Slow parts, measured from the real audio:** words a minute per part, compared with the creator's own average. voiceCraftee already knows each part's length, which most script tools don't.
 - **Other checks:** long pauses, parts over 40 seconds, and repeated words.
 
 **Later, optional:** "Punch up my opening": 3 AI rewrites, Plus and Pro, counted in the daily caps.
@@ -226,7 +226,7 @@ Competitors' prices and platform rules change often. Check them again before usi
 **Edge:** a client's comment lands on a **part**. The freelancer fixes only that part (and pays only for it), and the same link plays the new version with the changed parts marked. The generic tools can't redo the audio.
 
 **Build:**
-- This is ListenUp's first web page. The server renders it, like the podcast feed's public links: `/review/:token`.
+- This is voiceCraftee's first web page. The server renders it, like the podcast feed's public links: `/review/:token`.
 - The client hears the parts, comments on a part with a name only, and approves a version.
 - In Studio, comments show on each part's track. "Send update" makes version 2 on the same link.
 - Safety: links can be withdrawn, expire, are hidden from search engines, and comments are rate-limited.
@@ -241,7 +241,7 @@ Competitors' prices and platform rules change often. Check them again before usi
 **Today:**
 - No music or sound effects, so only the voice can be handed off.
 - Exports are a 40 kbps mono MP3, SRT, VTT, short captions, the script as text, and single parts.
-- ListenUp already knows when every sentence starts and ends (`sentenceTimes` in `lib/subtitles.ts`, used for subtitles and sentence redos). A timing map needs no new measuring.
+- voiceCraftee already knows when every sentence starts and ends (`sentenceTimes` in `lib/subtitles.ts`, used for subtitles and sentence redos). A timing map needs no new measuring.
 
 **Research:**
 - **Timeline files:**
@@ -305,7 +305,7 @@ Competitors' prices and platform rules change often. Check them again before usi
 - **Voice against music:** keep music at least 10 LU below speech (about −16 LUFS for speech and −24 to −26 for music when mixing).
 - **CapCut already has "Normalize loudness" and automatic ducking** (music lowered under speech). Creators who finish in CapCut can level the audio there.
 
-**Verdict:** worth building, but sell it honestly as **"sounds right without knowing what LUFS is"**, not as something no one else does. It matters most when ListenUp's file is the final audio: voice-only Reels and Shorts, the podcast feed, voice notes, and anything a creator uploads without remixing. Levelling parts to match each other helps every export.
+**Verdict:** worth building, but sell it honestly as **"sounds right without knowing what LUFS is"**, not as something no one else does. It matters most when voiceCraftee's file is the final audio: voice-only Reels and Shorts, the podcast feed, voice notes, and anything a creator uploads without remixing. Levelling parts to match each other helps every export.
 
 **Build in two steps:**
 1. **Voice levelling (Phase 4):**

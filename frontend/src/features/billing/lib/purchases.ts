@@ -1,4 +1,4 @@
-import { Platform } from 'react-native';
+import { LogBox, Platform } from 'react-native';
 import Purchases, {
   PRODUCT_CATEGORY,
   STORE_REPLACEMENT_MODE,
@@ -8,6 +8,10 @@ import Purchases, {
 
 const API_KEY = process.env.EXPO_PUBLIC_REVENUECAT_GOOGLE_KEY;
 
+// Until the Play products exist, RevenueCat logs this as an error on every start, which development
+// builds show as a red error screen. The Plans page already shows "Available soon" for it.
+if (__DEV__) LogBox.ignoreLogs(['there are no Play Store products registered in the RevenueCat dashboard']);
+
 /** Google Play purchases work in this build (Android, with a RevenueCat key) */
 export const purchasesAvailable = Platform.OS === 'android' && !!API_KEY;
 
@@ -15,13 +19,28 @@ export type PaidPlan = 'plus' | 'pro';
 export type BillingPeriod = 'monthly' | 'yearly';
 
 /**
- * Package identifiers in RevenueCat's current offering. Set them up as custom
- * packages named exactly like this, each pointing at its Play base plan.
+ * Package identifiers in RevenueCat's current offering (backend/BILLING.md). A
+ * package is also recognised by its Play product ("plus:yearly"), whatever it's named.
  */
-export const PACKAGE_IDS: Record<PaidPlan, Record<BillingPeriod, string>> = {
+const PACKAGE_IDS: Record<PaidPlan, Record<BillingPeriod, string>> = {
   plus: { monthly: 'plus_monthly', yearly: 'plus_yearly' },
   pro: { monthly: 'pro_monthly', yearly: 'pro_yearly' },
 };
+
+/** The store packages for the paid plans, by plan and billing period */
+export type PlanPackages = Partial<Record<PaidPlan, Partial<Record<BillingPeriod, PurchasesPackage>>>>;
+
+/** Which plan and billing period a package sells: from its Play product ("pro:monthly"), else its package id */
+function planOf(pkg: PurchasesPackage): { plan: PaidPlan; period: BillingPeriod } | null {
+  const [product, basePlan = ''] = pkg.product.identifier.split(':');
+  if ((product === 'plus' || product === 'pro') && /month|year|annual/i.test(basePlan)) {
+    return { plan: product, period: /month/i.test(basePlan) ? 'monthly' : 'yearly' };
+  }
+  for (const plan of ['plus', 'pro'] as const) {
+    for (const period of ['monthly', 'yearly'] as const) if (PACKAGE_IDS[plan][period] === pkg.identifier) return { plan, period };
+  }
+  return null;
+}
 
 /** Google Play one-time products: extra Expressive minutes */
 export const STUDIO_PACK_IDS = ['studio_30', 'studio_120'] as const;
@@ -43,11 +62,18 @@ export async function forgetPurchaser() {
   await Purchases.logOut().catch(() => {});
 }
 
-/** Store packages for the paid plans, keyed like PACKAGE_IDS; empty until set up in RevenueCat */
-export async function loadPlanPackages() {
+/**
+ * The paid plans' packages in RevenueCat's current offering; empty until they're set up
+ * there, and without a base plan Play hasn't activated (Play doesn't hand those out)
+ */
+export async function loadPlanPackages(): Promise<PlanPackages> {
   const offerings = await Purchases.getOfferings();
-  const packages = offerings.current?.availablePackages ?? [];
-  return Object.fromEntries(packages.map((p) => [p.identifier, p])) as Partial<Record<string, PurchasesPackage>>;
+  const found: PlanPackages = {};
+  for (const pkg of offerings.current?.availablePackages ?? []) {
+    const sells = planOf(pkg);
+    if (sells) (found[sells.plan] ??= {})[sells.period] = pkg;
+  }
+  return found;
 }
 
 export async function loadStudioPacks(): Promise<PurchasesStoreProduct[]> {

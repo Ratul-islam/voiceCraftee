@@ -1,5 +1,6 @@
 import { speechCostUsd } from '../../config/voice-pricing.js'
 import { AppError } from '../../utils/AppError.js'
+import { notifications } from '../notifications/notifications.factory.js'
 import { planFor, regionFor } from '../plans/plan-catalog.js'
 import type { SpeechRoute } from '../tts/providers/tts-provider.js'
 import type { ServerTier, VoiceDefinition } from '../voices/voice-catalog.js'
@@ -21,6 +22,9 @@ const LIMIT_MESSAGES = {
 } as const
 
 const limitReached = (kind: keyof typeof LIMIT_MESSAGES) => new AppError(LIMIT_MESSAGES[kind], 402, 'USAGE_LIMIT_REACHED')
+
+// Listeners hear their minutes are running low when this share of the month's is left
+const LOW_SHARE = 0.1
 
 /**
  * Speech allowances from the user's plan, in seconds of newly made audio per
@@ -178,5 +182,25 @@ export class UsageService {
     }
     // What it cost follows all the speech that was made: a line that's checked can take two or three takes
     await this.budget.record(this.bucket(s.plan.id), voice.model, seconds, characters, speechCostUsd(voice.model, characters, Math.max(madeSeconds, seconds), { route }), userId)
+    await this.warnIfLow(userId, s, voice.tier, sec)
+  }
+
+  /** Once a month per voice level, when this clip leaves less than a tenth of the month's minutes */
+  private async warnIfLow(userId: string, s: Awaited<ReturnType<UsageService['summary']>>, tier: ServerTier, sec: number) {
+    const { limitSec, remainingSec } = s[tier]
+    // Free's Expressive minutes are a one-time trial, too few to warn about
+    if (limitSec <= 0 || (tier === 'expressive' && s.expressive.trial)) return
+    const threshold = limitSec * LOW_SHARE
+    if (remainingSec <= threshold || remainingSec - sec > threshold) return
+    const left = Math.max(Math.round((remainingSec - sec) / 60), 0)
+    const level = tier === 'expressive' ? 'Expressive' : 'Natural'
+    await notifications.notifyQuietly(userId, {
+      kind: 'updates',
+      topic: 'minutes-low',
+      title: `${level} minutes running low`,
+      body: `${left <= 1 ? 'About a minute' : `About ${left} minutes`} left this month. They reset on the 1st, or get more in Plans.`,
+      url: '/plans',
+      dedupeKey: `minutes-low:${tier}:${s.period}`,
+    })
   }
 }

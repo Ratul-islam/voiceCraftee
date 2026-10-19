@@ -13,6 +13,8 @@ import { Text } from '@/components/ui/text';
 import { getErrorMessage } from '@/lib/api/api-error';
 import { haptics } from '@/lib/haptics';
 import { useTokens } from '@/lib/use-tokens';
+import { LoadingState } from '@/components/ui/load-error';
+import { SkeletonPanel } from '@/components/ui/skeleton';
 
 import type { PodcastEpisode } from '../api/podcast.api';
 import { usePodcast, useRemoveFromPodcast, useResetPodcastLink } from '../hooks';
@@ -33,7 +35,8 @@ export default function PodcastScreen() {
   const insets = useSafeAreaInsets();
   const t = useTokens();
   const { toast } = useToast();
-  const { data } = usePodcast();
+  const podcast = usePodcast();
+  const { data } = podcast;
   const remove = useRemoveFromPodcast();
   const reset = useResetPodcastLink();
   const fail = (e: unknown) => toast.show({ variant: 'danger', label: getErrorMessage(e) });
@@ -57,7 +60,7 @@ export default function PodcastScreen() {
         <ScreenHeader title="Private podcast" onBack={router.back} />
 
         {!data ? (
-          <Spinner color={t.accent} />
+          <LoadingState query={podcast} placeholder={<SkeletonPanel />} />
         ) : !data.enabled ? (
           <GlassCard className="items-center gap-4 p-6">
             <View className="size-14 items-center justify-center rounded-full bg-accent-soft-bg">

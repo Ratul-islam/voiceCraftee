@@ -1,5 +1,4 @@
 import { router } from 'expo-router';
-import { Spinner } from 'heroui-native';
 import { ArrowRight, Plus } from 'lucide-react-native';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
@@ -13,6 +12,8 @@ import { PrimaryButton } from '@/components/ui/primary-button';
 import { ScreenHeader } from '@/components/ui/settings';
 import { Text } from '@/components/ui/text';
 import { useTokens } from '@/lib/use-tokens';
+import { LoadError } from '@/components/ui/load-error';
+import { SkeletonRows } from '@/components/ui/skeleton';
 
 import type { Pronunciation } from '../api/pronunciations.api';
 import { PronunciationForm } from '../components/pronunciation-form';
@@ -38,7 +39,9 @@ export default function PronunciationsScreen() {
         <PrimaryButton label="Add a word" icon={<Plus size={18} color={t.accentForeground} />} onPress={() => setEditing('new')} />
 
         {list.isPending ? (
-          <Spinner color={t.accent} className="my-6 self-center" />
+          <SkeletonRows count={3} cover={0} />
+        ) : list.isError ? (
+          <LoadError error={list.error} onRetry={() => void list.refetch()} retrying={list.isFetching} />
         ) : items.length ? (
           <GlassCard className="p-1.5">
             {items.map((p) => (

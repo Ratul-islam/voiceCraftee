@@ -6,6 +6,8 @@ import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSprin
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Text } from '@/components/ui/text';
+import { TourTarget } from '@/features/tour/components/tour-target';
+import type { TourTargetId } from '@/features/tour/tour.store';
 import { haptics } from '@/lib/haptics';
 import { cardShadow, useTokens } from '@/lib/use-tokens';
 
@@ -13,6 +15,7 @@ type BottomTabBarProps = Parameters<NonNullable<ComponentProps<typeof Tabs>['tab
 
 const ICONS = { index: Library, explore: Compass, studio: MicVocal } as const;
 const LABELS = { index: 'Soundshelf', explore: 'Explore', studio: 'Studio' } as const;
+const TOUR: Partial<Record<keyof typeof ICONS, TourTargetId>> = { explore: 'tab-explore', studio: 'tab-studio' };
 
 const SLIDE = { damping: 22, stiffness: 260, mass: 0.9 };
 
@@ -40,8 +43,8 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
             const Icon = ICONS[name] ?? Library;
             const focused = state.index === index;
             return (
+              <TourTarget key={route.key} id={TOUR[name]} className="flex-1">
               <Pressable
-                key={route.key}
                 accessibilityRole="tab"
                 accessibilityState={{ selected: focused }}
                 accessibilityLabel={LABELS[name]}
@@ -52,11 +55,12 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
                     navigation.navigate(route.name);
                   }
                 }}
-                className="flex-1 items-center gap-0.5 rounded-2xl py-1.5 active:opacity-70"
+                className="items-center gap-0.5 rounded-2xl py-1.5 active:opacity-70"
               >
                 <Icon size={22} color={focused ? t.accent : t.muted} strokeWidth={focused ? 2.2 : 1.8} />
                 <Text className={`text-[11.5px] ${focused ? 'font-semibold text-accent' : 'font-medium text-muted'}`}>{LABELS[name] ?? route.name}</Text>
               </Pressable>
+              </TourTarget>
             );
           })}
         </View>

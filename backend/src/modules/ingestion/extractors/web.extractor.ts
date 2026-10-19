@@ -12,7 +12,7 @@ async function fetchHtml(start: URL) {
     accept: 'text/html,application/xhtml+xml',
     maxBytes: MAX_HTML_BYTES,
     timeoutMs: 20_000,
-    userAgent: 'Mozilla/5.0 (compatible; ListenUpReader/1.0)',
+    userAgent: 'Mozilla/5.0 (compatible; voiceCrafteeReader/1.0)',
   })
   if (res.status < 200 || res.status >= 300) {
     res.discard()

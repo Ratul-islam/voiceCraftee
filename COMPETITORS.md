@@ -1,6 +1,6 @@
-# ListenUp vs competitors
+# voiceCraftee vs competitors
 
-How ListenUp compares with the apps people might use instead, where it stands, and how to improve.
+How voiceCraftee compares with the apps people might use instead, where it stands, and how to improve.
 
 - **Researched:** 4–5 October 2026
 - **Margins:** [MARGIN.md](MARGIN.md)
@@ -10,11 +10,11 @@ Prices change often. Re-check before quoting them.
 
 ---
 
-## Where ListenUp stands
+## Where voiceCraftee stands
 
-**ListenUp is not, and can't become, the best English read-aloud app.** ElevenReader gives 10 free hours of better English voices every month, and unlimited listening for $99 a year. ElevenLabs owns its voice models; ListenUp rents its voices, so it can't match them on English quality or price.
+**voiceCraftee is not, and can't become, the best English read-aloud app.** ElevenReader gives 10 free hours of better English voices every month, and unlimited listening for $99 a year. ElevenLabs owns its voice models; voiceCraftee rents its voices, so it can't match them on English quality or price.
 
-**ListenUp is the best-placed app for Bangla documents.** None of the apps reviewed:
+**voiceCraftee is the best-placed app for Bangla documents.** None of the apps reviewed:
 - reads old Bijoy and SutonnyMJ PDFs correctly
 - switches voice sentence by sentence when Bangla and English are mixed
 - lets a non-technical user tap a line to make it sad, happy or whispered
@@ -31,7 +31,7 @@ That corner is small, but the big players treat it as an afterthought, and it's 
 
 ## 1. Read-aloud apps for listeners
 
-| | **ListenUp** | ElevenReader | Speechify | NaturalReader | @Voice Aloud Reader | Built-in (Android Reading mode, Chrome, Edge) |
+| | **voiceCraftee** | ElevenReader | Speechify | NaturalReader | @Voice Aloud Reader | Built-in (Android Reading mode, Chrome, Edge) |
 |---|---|---|---|---|---|---|
 | **Price** | Free; Plus $3.99/mo (৳149); Pro $8.99/mo (৳399) | Free 10 h/mo; Ultra $11/mo or $99/yr unlimited | Free basic; Premium $29/mo or $139/yr | Free limited; $79–159/yr | Free with ads; $15 once | Free |
 | **English voice quality** | Good (Kokoro), very good (Gemini) | 🏆 Best | Very good | Good | Phone voices | Phone voices |
@@ -49,36 +49,36 @@ That corner is small, but the big players treat it as an afterthought, and it's 
 
 ### What each means for you
 
-- **ElevenReader is the real threat.** Its free tier alone (10 hours a month of top voices) beats most paid apps. Never ask an English listener to choose ListenUp over it on voice quality. Win on Bangla, emotion and price in taka.
+- **ElevenReader is the real threat.** Its free tier alone (10 hours a month of top voices) beats most paid apps. Never ask an English listener to choose voiceCraftee over it on voice quality. Win on Bangla, emotion and price in taka.
 - **Speechify** is expensive ($139 a year). It shows there's room for a cheaper app, but its marketing budget (reportedly about a thousand AI-made ads a day) means you can't fight it for English users.
 - **NaturalReader** is aimed at desktop and commercial users. It's not a direct threat on Android.
-- **@Voice Aloud Reader** proves your free tier's model: phone voices, ads and a small fee took a one-person app past 10 million downloads. ListenUp's Free plan is that model, plus better voices to upgrade to.
-- **Built-in readers** are your real competition for casual listeners. They're free and already installed. ListenUp has to be clearly better on what they can't do: Bijoy PDFs, mixed text, emotion and the shelf.
+- **@Voice Aloud Reader** proves your free tier's model: phone voices, ads and a small fee took a one-person app past 10 million downloads. voiceCraftee's Free plan is that model, plus better voices to upgrade to.
+- **Built-in readers** are your real competition for casual listeners. They're free and already installed. voiceCraftee has to be clearly better on what they can't do: Bijoy PDFs, mixed text, emotion and the shelf.
 
 ---
 
 ## 2. Study tools
 
-| | **ListenUp** | NotebookLM (Google) |
+| | **voiceCraftee** | NotebookLM (Google) |
 |---|---|---|
 | Price | Summary and quiz on Plus | Free |
 | Bengali | ✓ | ✓ Audio Overviews in 80+ languages, Bengali included |
 | What it does | Reads the whole document aloud, plus a summary and a 10-question quiz | Turns sources into a two-host podcast-style discussion, plus a chat |
 | Old Bijoy PDFs | ✓ | Not confirmed; likely garbled |
 
-**What it means:** NotebookLM is free and good at summaries. Don't sell ListenUp as "AI summaries". Sell it as **hearing the whole text**, in Bangla, with exam practice built on top (see "Exam pack" below).
+**What it means:** NotebookLM is free and good at summaries. Don't sell voiceCraftee as "AI summaries". Sell it as **hearing the whole text**, in Bangla, with exam practice built on top (see "Exam pack" below).
 
 ---
 
 ## 3. Bangla audio
 
-| | **ListenUp** | Kabbik |
+| | **voiceCraftee** | Kabbik |
 |---|---|---|
 | What it is | Reads **your** documents | A catalog of human-narrated audiobooks |
 | Price | ৳149 a month (Plus) | ৳40–50 a month, ৳420–450 a year |
 | Payment | Google Play | bKash, Nagad |
 
-**What it means:** Kabbik isn't a direct rival, because it doesn't read your own files. But it sets what Bangladeshi listeners expect to pay (৳40–50 a month) and how they expect to pay (bKash). ListenUp's ৳149 is three times that, so it has to be sold to students and professionals who need **their own** material read.
+**What it means:** Kabbik isn't a direct rival, because it doesn't read your own files. But it sets what Bangladeshi listeners expect to pay (৳40–50 a month) and how they expect to pay (bKash). voiceCraftee's ৳149 is three times that, so it has to be sold to students and professionals who need **their own** material read.
 
 ---
 
@@ -93,7 +93,7 @@ Price for one finished minute of audio, small to large packs:
 | VoisLabs | $0.09–0.19 | West Bengal | 48 presets | ✓ Bangla script | Indian billing |
 | Speakatoo | ~$0.04 | Some | No | No | Card |
 | CapCut | Free | Varies by version | No | Auto captions | Free |
-| **ListenUp Studio packs** | **$0.08–0.10 global, ~$0.05 in Bangladesh** | 🏆 Bangladeshi, mixed with English | Per-line emotions and sounds | Not yet | Play only |
+| **voiceCraftee Studio packs** | **$0.08–0.10 global, ~$0.05 in Bangladesh** | 🏆 Bangladeshi, mixed with English | Per-line emotions and sounds | Not yet | Play only |
 
 **What it means:**
 - Your price is right, not too low.
@@ -104,7 +104,7 @@ Price for one finished minute of audio, small to large packs:
 
 ## 5. Strengths and weaknesses
 
-### Where ListenUp is strongest
+### Where voiceCraftee is strongest
 
 1. **Bangla done properly:** Bijoy PDFs, mixed Bangla and English, Bangladeshi accents, emotion.
 2. **Emotion anyone can use:** tap a line, or let AI tag the whole document.
@@ -114,7 +114,7 @@ Price for one finished minute of audio, small to large packs:
 6. **Translate, then listen,** in 11 languages.
 7. **Low costs:** a few hundred paying users make a profit (see [MARGIN.md](MARGIN.md)).
 
-### Where ListenUp is weakest
+### Where voiceCraftee is weakest
 
 | Weakness | Who it hurts against | How serious |
 |---|---|---|
@@ -138,7 +138,7 @@ In order of impact on your position.
 1. **Make the Bijoy PDF fix the headline.** Lead the store listing and short videos with an old Bijoy PDF read aloud perfectly; no competitor does it. This costs nothing to build.
 2. **Bangla subtitle files (SRT) for creators.** Closes the main gap with VoisLabs. Small build.
 3. **Banglish to Bangla typing.** Creators type "ajker golpo"; turn it into Bangla script before voicing. Small build.
-4. **An exam pack** for BCS, admission and university students: spaced-repetition flashcards from the quiz. NotebookLM summarizes; ListenUp would drill. Medium build.
+4. **An exam pack** for BCS, admission and university students: spaced-repetition flashcards from the quiz. NotebookLM summarizes; voiceCraftee would drill. Medium build.
 
 ### Remove the payment barrier
 
@@ -160,7 +160,7 @@ In order of impact on your position.
 ### Spread without an ad budget
 
 13. **Use what's already built:**
-   - voice notes ending with "Made with ListenUp"
+   - voice notes ending with "Made with voiceCraftee"
    - invites
    - emotional Bangla story clips posted in student, job-exam and book groups
 

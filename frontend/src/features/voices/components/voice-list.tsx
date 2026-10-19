@@ -12,6 +12,8 @@ import { getErrorMessage } from '@/lib/api/api-error';
 import { haptics } from '@/lib/haptics';
 import { LANGUAGE_NAMES, LANGUAGE_NAMES_EN, type Lang } from '@/lib/languages';
 import { useTokens } from '@/lib/use-tokens';
+import { LoadingState } from '@/components/ui/load-error';
+import { SkeletonRows } from '@/components/ui/skeleton';
 
 import type { Voice, VoiceTier } from '../api/voices.api';
 import { useVoices } from '../hooks/use-voices';
@@ -37,7 +39,7 @@ interface VoiceListProps {
   tiers?: readonly VoiceTier[];
   /** Voices to leave out (the narrator, when choosing a character's voice) */
   excludeIds?: readonly string[];
-  /** Leave out the listener's own voice (characters, and anything published, use ListenUp's voices) */
+  /** Leave out the listener's own voice (characters, and anything published, use voiceCraftee's voices) */
   builtInOnly?: boolean;
   /** Fill the screen (the Voices page); otherwise the voices scroll within `maxListHeight` (sheets) */
   fill?: boolean;
@@ -56,7 +58,8 @@ interface VoiceListProps {
 export function VoiceList({ languages, selectedIds, onSelect, initialLanguage, tiers, excludeIds, builtInOnly, fill, maxListHeight, bottomInset = 0, documentId }: VoiceListProps) {
   const t = useTokens();
   const { toast } = useToast();
-  const { data } = useVoices(documentId);
+  const voicesQuery = useVoices(documentId);
+  const { data } = voicesQuery;
   const preview = useAudioPlayer(null);
   const status = useAudioPlayerStatus(preview);
   const [lang, setLang] = useState<Lang>(initialLanguage && languages.includes(initialLanguage) ? initialLanguage : languages[0]);
@@ -148,7 +151,7 @@ export function VoiceList({ languages, selectedIds, onSelect, initialLanguage, t
             onPlay={() => void play(voice)}
           />
         ))}
-        {!data ? <Spinner color={t.accent} className="my-6" /> : null}
+        {!data ? <LoadingState query={voicesQuery} placeholder={<SkeletonRows count={5} cover={40} />} /> : null}
       </ScrollView>
     </View>
   );

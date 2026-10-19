@@ -1,10 +1,10 @@
 /**
  * DRAFT Terms of Service and Privacy Policy, written to match what the app
- * actually does. Have them reviewed by someone qualified before release, and
- * set SUPPORT_EMAIL to a real inbox.
+ * actually does. Have them reviewed by someone qualified before release.
+ * The website's legal pages are built from this file too (site/build.mjs).
  */
-export const SUPPORT_EMAIL = 'SUPPORT_EMAIL';
-export const LAST_UPDATED = '11 October 2026';
+export const SUPPORT_EMAIL = 'support@voicecraftee.com';
+export const LAST_UPDATED = '16 October 2026';
 
 export interface LegalSection {
   title: string;
@@ -22,12 +22,12 @@ export type LegalDocId = 'terms' | 'privacy' | 'community';
 export const LEGAL: Record<LegalDocId, LegalDoc> = {
   terms: {
     title: 'Terms of service',
-    intro: 'These terms cover your use of ListenUp, an app that reads your documents, articles and notes aloud. By creating an account you agree to them.',
+    intro: 'These terms cover your use of voiceCraftee, an app that reads your documents, articles and notes aloud. By creating an account you agree to them.',
     sections: [
       {
         title: 'Your account',
         paragraphs: [
-          'You need an account to use ListenUp, and you must be at least 13 years old. Keep your password private; you are responsible for activity on your account.',
+          'You need an account to use voiceCraftee, and you must be at least 13 years old. Keep your password private; you are responsible for activity on your account.',
         ],
       },
       {
@@ -74,7 +74,7 @@ export const LEGAL: Record<LegalDocId, LegalDoc> = {
       {
         title: 'Publishing in Explore',
         paragraphs: [
-          'You can publish writing you wrote yourself, and short voice clips, to the Community in Explore, under a pen name. What you publish stays yours. Publishing lets ListenUp show it there and lets other listeners hear it and keep it on their Soundshelf until you unpublish it.',
+          'You can publish writing you wrote yourself, and short voice clips, to the Community in Explore, under a pen name. What you publish stays yours. Publishing lets voiceCraftee show it there and lets other listeners hear it and keep it on their Soundshelf until you unpublish it.',
           'Everything published must follow the Community rules. We check it before it appears, and we may take down anything that breaks them and stop accounts that keep breaking them from publishing. Contest prizes are listening minutes with no cash value, and we may withhold them from entries or hearts that break the rules.',
         ],
       },
@@ -87,7 +87,7 @@ export const LEGAL: Record<LegalDocId, LegalDoc> = {
       {
         title: 'The service',
         paragraphs: [
-          'We work to keep ListenUp available and accurate, but it is provided as it is, without guarantees. To the extent the law allows, we are not liable for indirect losses arising from its use. Nothing here limits rights you have under the law where you live.',
+          'We work to keep voiceCraftee available and accurate, but it is provided as it is, without guarantees. To the extent the law allows, we are not liable for indirect losses arising from its use. Nothing here limits rights you have under the law where you live.',
         ],
       },
       {
@@ -99,7 +99,7 @@ export const LEGAL: Record<LegalDocId, LegalDoc> = {
 
   privacy: {
     title: 'Privacy policy',
-    intro: 'This explains what ListenUp collects, why, who helps us process it, and how you can delete it.',
+    intro: 'This explains what voiceCraftee collects, why, who helps us process it, and how you can delete it.',
     sections: [
       {
         title: 'What we collect',
@@ -108,6 +108,7 @@ export const LEGAL: Record<LegalDocId, LegalDoc> = {
           'What you import: files, links, pasted text and photos of pages, the text we extract from them, and the audio we create.',
           'How you listen: progress, bookmarks, emotions you add to lines, listening minutes and streaks, and your settings.',
           'Sign-in records: the device and network address of each signed-in session, so you can sign out everywhere.',
+          'Notifications: if you allow them, a code for your phone that lets us send it notifications, the notifications we’ve sent you (they’re also your inbox in the app), whether you opened them, and which kinds you’ve switched off.',
           'Crash reports: when the app crashes or a screen fails to open, a report of the error, what the app was doing just before it (such as the screens opened and the requests made to our server), and your phone’s model, Android version and app version. They also include a short recording of the screen from just before the crash, with all text, pictures and icons hidden, so it shows where you tapped but not what you were reading. Nothing is recorded when the app doesn’t crash. We don’t add your name or email address to crash reports.',
           'Invites: your invite code, who invited you, and how many friends joined with your code.',
           'Explore’s Community: what you publish (and its cover picture, if you add one), your pen name, the hearts you give, and any reports you make or writers you block. A cover picture is cut to size and saved again without the details a phone adds to photos, such as where and when it was taken.',
@@ -119,7 +120,7 @@ export const LEGAL: Record<LegalDocId, LegalDoc> = {
       {
         title: 'How we use it',
         paragraphs: [
-          'To run ListenUp: to read your content aloud, remember where you are, show your progress and keep your account secure. We do not sell your data, and what you import is never used for ads.',
+          'To run voiceCraftee: to read your content aloud, remember where you are, show your progress and keep your account secure. We do not sell your data, and what you import is never used for ads.',
           'On the Free plan, Google AdMob shows ads and may use your device’s advertising ID and approximate location to choose them and measure them. Where the law requires it (for example in the EU and UK), the app asks for your consent first, and you can change your choice in Studio under “Ad privacy choices”. Paid plans show no ads.'
         ],
       },
@@ -130,13 +131,14 @@ export const LEGAL: Record<LegalDocId, LegalDoc> = {
           'For voice translation, the recording you upload goes to OpenRouter and the AI model it routes to (Google’s Gemini), which writes it down and translates it. If the speaker agrees to a copy of their voice, 25 seconds of the recording and their consent sentence go to Google (the Gemini API), which makes the copy, checks the consent is the same person, and creates the speech in it.',
           'If you make your own voice, your two recordings are sent to Google (the Gemini API). Google makes the voice, checks that the consent sentence is spoken by the same person, keeps the voice for us, and creates the speech in it. We keep the recordings privately so the voice can be renewed.',
           'Google Play and RevenueCat handle purchases and subscriptions; we receive your plan, renewal date and store country, never your payment details. Google AdMob shows ads on the Free plan.',
-          'Sentry receives crash reports, so we can find and fix what went wrong.',
+          'Notifications go through Expo’s push service and Google’s Firebase Cloud Messaging, which receive your phone’s notification code and the notification itself (its title and text), not your account details.',
+          'Sentry receives crash reports from the app, and error reports from our servers (the error and where in our code it happened, without your documents or account details), so we can find and fix what went wrong.',
         ],
       },
       {
         title: 'What others can see',
         paragraphs: [
-          'Only what you publish in Explore, under your pen name, with its hearts and listens. Your name, email and everything else stay private. Reports you make are seen only by the ListenUp team, and the writer is never told who reported them.',
+          'Only what you publish in Explore, under your pen name, with its hearts and listens. Your name, email and everything else stay private. Reports you make are seen only by the voiceCraftee team, and the writer is never told who reported them.',
         ],
       },
       {
@@ -155,7 +157,7 @@ export const LEGAL: Record<LegalDocId, LegalDoc> = {
       },
       {
         title: 'Children',
-        paragraphs: ['ListenUp is not meant for children under 13, and we do not knowingly collect their data.'],
+        paragraphs: ['voiceCraftee is not meant for children under 13, and we do not knowingly collect their data.'],
       },
       {
         title: 'Changes and contact',
@@ -193,7 +195,7 @@ export const LEGAL: Record<LegalDocId, LegalDoc> = {
       {
         title: 'How we keep it safe',
         paragraphs: [
-          'An AI check reads everything, and looks at any cover picture, before it’s published. A cover that doesn’t fit the rules is left out, and the writing is published with a drawn cover instead. Anyone can report a piece or block a writer. A piece reported by several listeners is hidden until the ListenUp team looks at it.',
+          'An AI check reads everything, and looks at any cover picture, before it’s published. A cover that doesn’t fit the rules is left out, and the writing is published with a drawn cover instead. Anyone can report a piece or block a writer. A piece reported by several listeners is hidden until the voiceCraftee team looks at it.',
           'We take down what breaks these rules, from Explore and from every listener’s shelf, and tell the writer why. Accounts that keep breaking them may lose the ability to publish.',
         ],
       },

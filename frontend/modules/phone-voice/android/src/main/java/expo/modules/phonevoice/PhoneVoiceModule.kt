@@ -100,45 +100,77 @@ class PhoneVoiceModule : Module() {
     }
   }
 
-  /** Runs `block` with the started engine, or null if this phone has none */
-  private fun withEngine(block: (TextToSpeech?) -> Unit) {
+  /**
+   * Runs `block` with the started engine, or null if this phone has none.
+   * Anything it throws rejects `promise` (it may run on the main thread, where it would crash the app).
+   */
+  private fun withEngine(promise: Promise, block: (TextToSpeech?) -> Unit) {
+    val guarded: (TextToSpeech?) -> Unit = { tts ->
+      try {
+        block(tts)
+      } catch (e: Exception) {
+        promise.reject("ENGINE_UNAVAILABLE", "The phone's own voice isn't working right now.", e)
+      }
+    }
     var runNow = false
     var start = false
     synchronized(this) {
       when {
         ready -> runNow = true
         else -> {
-          waiting.add(block)
+          waiting.add(guarded)
           start = engine == null
         }
       }
     }
-    if (runNow) return block(engine)
+    if (runNow) return guarded(engine)
     if (!start) return
 
     // The engine binds to a service and reports back on the main thread
     Handler(Looper.getMainLooper()).post {
-      lateinit var created: TextToSpeech
-      created = TextToSpeech(context) { status ->
-        val ok = status == TextToSpeech.SUCCESS
-        val callbacks: List<(TextToSpeech?) -> Unit>
-        synchronized(this) {
-          ready = ok
-          if (!ok) {
-            created.shutdown()
-            engine = null
-          }
-          callbacks = waiting.toList()
-          waiting.clear()
+      var created: TextToSpeech? = null
+      // When no engine can be reached (seen on Xiaomi phones), the failure is reported
+      // from inside the constructor, before `created` is set: it's handled once it returns
+      var reportedEarly: Int? = null
+      val tts = try {
+        TextToSpeech(context) { status ->
+          val made = created
+          if (made != null) started(made, status) else reportedEarly = status
         }
-        if (ok) {
-          created.setOnUtteranceProgressListener(listener)
-          pruneCache()
-        }
-        callbacks.forEach { it(if (ok) created else null) }
+      } catch (e: Exception) {
+        null
       }
-      synchronized(this) { engine = created }
+      created = tts
+      synchronized(this) { engine = tts }
+      val early = reportedEarly
+      when {
+        tts == null -> started(null, TextToSpeech.ERROR)
+        early != null -> started(tts, early)
+      }
     }
+  }
+
+  /** The engine has started, or failed to: everything waiting for it runs */
+  private fun started(tts: TextToSpeech?, status: Int) {
+    val ok = tts != null && status == TextToSpeech.SUCCESS
+    val callbacks: List<(TextToSpeech?) -> Unit>
+    synchronized(this) {
+      ready = ok
+      // Cleared so the next request tries again
+      if (!ok) engine = null
+      callbacks = waiting.toList()
+      waiting.clear()
+    }
+    if (ok) {
+      tts!!.setOnUtteranceProgressListener(listener)
+      pruneCache()
+    } else {
+      try {
+        tts?.shutdown()
+      } catch (e: Exception) {
+      }
+    }
+    callbacks.forEach { it(if (ok) tts else null) }
   }
 
   private fun usable(voice: Voice) = !voice.features.contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED)
@@ -197,7 +229,7 @@ class PhoneVoiceModule : Module() {
 
     /** Installed voices: id (engine voice name), BCP-47 language, quality 100–500, needsNetwork */
     AsyncFunction("getVoicesAsync") { promise: Promise ->
-      withEngine { tts ->
+      withEngine(promise) { tts ->
         if (tts == null) return@withEngine promise.resolve(mapOf("engine" to null, "voices" to emptyList<Any>()))
         val voices = voicesOf(tts).filter { usable(it) }.map {
           mapOf(
@@ -213,8 +245,8 @@ class PhoneVoiceModule : Module() {
 
     /** Reads `text` into a WAV file; resolves { uri, durationMs } */
     AsyncFunction("synthesizeAsync") { text: String, language: String, voiceId: String?, promise: Promise ->
-      withEngine { tts ->
-        if (tts == null) return@withEngine promise.reject("ENGINE_UNAVAILABLE", "This phone has no text-to-speech engine.", null)
+      withEngine(promise) { tts ->
+        if (tts == null) return@withEngine promise.reject("ENGINE_UNAVAILABLE", "This phone's own voice isn't working, so it can't read this.", null)
         val voice = pickVoice(tts, language, voiceId)
           ?: return@withEngine promise.reject("VOICE_MISSING", "This phone has no voice for this language yet.", null)
 

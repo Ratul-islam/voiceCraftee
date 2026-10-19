@@ -1,6 +1,6 @@
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Check } from 'lucide-react-native';
+import { BookOpen, Check } from 'lucide-react-native';
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
 
@@ -20,6 +20,18 @@ const COVERS: [string, string][] = [
 ];
 
 const coverFor = (id: string) => COVERS[[...id].reduce((n, c) => n + c.charCodeAt(0), 0) % COVERS.length];
+
+// Marks drawn on top of the letter before them (accents, Bangla and Hindi vowel signs like ু and ্), which take no width
+const NON_SPACING = /[̀-ͯঁ়ু-ৄ্ৢৣऀ-ं़ु-ै्]/g;
+
+/**
+ * The title's size on a drawn cover: smaller when its longest word wouldn't fit
+ * on one line, so "Prejudice" or "কাবুলিওয়ালা" isn't split in the middle.
+ */
+function titleSize(title: string, lineWidth: number, max: number) {
+  const longest = Math.max(1, ...title.split(/\s+/).map((word) => word.replace(NON_SPACING, '').length));
+  return Math.max(11, Math.min(max, Math.floor(lineWidth / (longest * 0.57))));
+}
 
 /**
  * A title's cover (a classic, or a listener's writing). With a picture, it's
@@ -44,25 +56,26 @@ export function BookCover({
   const [from, to] = coverFor(item.id);
   const height = Math.round(width * 1.4);
   const small = width < 80;
+  // Padding 10 on each side and 4 more past the spine
+  const fontSize = titleSize(item.title, width - 24, width > 140 ? 18 : 15);
   return (
     <View style={{ width, height, boxShadow: '0px 6px 16px rgba(40, 32, 90, 0.18)' }} className={`overflow-hidden ${small ? 'rounded-lg' : 'rounded-xl'}`}>
       {imageUrl ? (
         // The link is signed afresh each time it's sent, so the picture is kept under the part that stays the same
         <Image source={{ uri: imageUrl, cacheKey: imageUrl.split('?')[0] }} style={{ flex: 1, backgroundColor: from }} contentFit="cover" transition={150} accessibilityIgnoresInvertColors />
       ) : (
-        <LinearGradient colors={[from, to]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ flex: 1, padding: small ? 6 : 12 }}>
+        <LinearGradient colors={[from, to]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ flex: 1, padding: small ? 6 : 10 }}>
           {/* The spine's crease */}
           <View className="absolute inset-y-0 left-1.5 w-px bg-white/25" />
-          {small && glyph ? (
-            // Beside its title in a list, a small cover doesn't repeat it: its colour and its mark are enough
-            <View className="flex-1 justify-end pl-1">{glyph}</View>
-          ) : small ? (
-            <Text className="pl-1 text-[9px] font-bold leading-[12px] text-white" numberOfLines={4}>
-              {item.title}
-            </Text>
+          {small ? (
+            // Beside its title in a list, a small cover doesn't repeat it (too narrow for a long word anyway):
+            // its colour and its mark are enough
+            <View className="flex-1 justify-end pl-1">
+              {glyph ?? <BookOpen size={Math.round(width * 0.33)} color="rgba(255, 255, 255, 0.92)" strokeWidth={2} />}
+            </View>
           ) : (
-            <View className="flex-1 justify-between pl-1.5">
-              <Text className="font-bold text-white" style={{ fontSize: width > 140 ? 18 : 15, lineHeight: width > 140 ? 24 : 20 }} numberOfLines={5}>
+            <View className="flex-1 justify-between pl-1">
+              <Text className="font-bold text-white" style={{ fontSize, lineHeight: Math.round(fontSize * 1.33) }} numberOfLines={5}>
                 {item.title}
               </Text>
               <Text className="text-[11px] font-medium text-white/80" numberOfLines={2}>

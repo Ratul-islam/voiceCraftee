@@ -145,10 +145,10 @@ export class PodcastService {
   async feed(token: string) {
     const { user, included } = await this.feedOwner(token)
     const episodes = included ? (await this.podcastRepository.episodes(user.id)).filter(playable) : []
-    const title = user.name ? `${user.name}'s ListenUp` : 'My ListenUp'
+    const title = user.name ? `${user.name}'s voiceCraftee` : 'My voiceCraftee'
     const description = included
-      ? 'Documents you added to your private ListenUp podcast. Keep this feed address to yourself.'
-      : 'Your ListenUp plan no longer includes the private podcast. Your episodes come back here when you subscribe to Plus or Pro again.'
+      ? 'Documents you added to your private voiceCraftee podcast. Keep this feed address to yourself.'
+      : 'Your voiceCraftee plan no longer includes the private podcast. Your episodes come back here when you subscribe to Plus or Pro again.'
     const items = episodes.map((e) => {
       const summary = e.excerpt ?? e.author ?? ''
       return [
@@ -177,7 +177,7 @@ export class PodcastService {
       `<language>${feedLanguage(episodes)}</language>`,
       `<image><url>${escapeXml(coverUrl())}</url><title>${escapeXml(title)}</title><link>${escapeXml(env.PUBLIC_URL)}</link></image>`,
       `<itunes:image href="${escapeXml(coverUrl())}"/>`,
-      '<itunes:author>ListenUp</itunes:author>',
+      '<itunes:author>voiceCraftee</itunes:author>',
       '<itunes:explicit>false</itunes:explicit>',
       '<itunes:type>episodic</itunes:type>',
       '<itunes:block>yes</itunes:block>',

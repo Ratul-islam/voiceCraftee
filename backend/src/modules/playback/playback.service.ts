@@ -14,29 +14,30 @@ import { mainLanguage, type VoicesService } from '../voices/voices.service.js'
 import type { PlaybackRepository } from './playback.repository.js'
 import type { BookmarkBody, ProgressBody, VoiceNoteBody } from './playback.schema.js'
 
-// Spoken at the end of Free-plan voice notes
+// Spoken at the end of Free-plan voice notes. The name is written as two words here so
+// every voice says it clearly ("voiceCraftee" in one word trips some of them up)
 const NOTE_TAG: Record<Lang, string> = {
-  en: 'Made with ListenUp.',
-  bn: 'ListenUp দিয়ে তৈরি।',
-  hi: 'ListenUp से बनाया गया।',
-  es: 'Hecho con ListenUp.',
-  pt: 'Feito com ListenUp.',
-  fr: 'Créé avec ListenUp.',
-  it: 'Creato con ListenUp.',
-  ja: 'ListenUpで作成しました。',
-  zh: '由 ListenUp 制作。',
-  ur: 'ListenUp کے ساتھ بنایا گیا۔',
-  id: 'Dibuat dengan ListenUp.',
+  en: 'Made with Voice Craftee.',
+  bn: 'Voice Craftee দিয়ে তৈরি।',
+  hi: 'Voice Craftee से बनाया गया।',
+  es: 'Hecho con Voice Craftee.',
+  pt: 'Feito com Voice Craftee.',
+  fr: 'Créé avec Voice Craftee.',
+  it: 'Creato con Voice Craftee.',
+  ja: 'Voice Crafteeで作成しました。',
+  zh: '由 Voice Craftee 制作。',
+  ur: 'Voice Craftee کے ساتھ بنایا گیا۔',
+  id: 'Dibuat dengan Voice Craftee.',
 }
 const NOTE_URL_TTL_SECONDS = 60 * 60
 
-/** "ListenUp – The first few words.mp3" */
+/** "voiceCraftee – The first few words.mp3" */
 const noteFileName = (text: string) => {
   const flat = text.replace(/\s+/g, ' ').trim()
   // Japanese and Chinese have no spaces between words: take the first characters instead
   const words = flat.includes(' ') ? flat.split(' ').slice(0, 6).join(' ') : flat.slice(0, 20)
   const safe = words.replace(/[\\/:*?"<>|]/g, '').slice(0, 60).trim()
-  return `ListenUp – ${safe || 'voice note'}.mp3`
+  return `voiceCraftee – ${safe || 'voice note'}.mp3`
 }
 
 const shiftDay = (day: string, delta: number) => {
@@ -150,7 +151,7 @@ export class PlaybackService {
 
   /**
    * A sentence or paragraph as an MP3 to share (e.g. a WhatsApp voice note),
-   * with the listener's emotions. Free plans end with "Made with ListenUp".
+   * with the listener's emotions. Free plans end with "Made with voiceCraftee".
    * Phone voices make voice notes on the device instead.
    */
   async voiceNote(userId: string, documentId: string, body: VoiceNoteBody) {

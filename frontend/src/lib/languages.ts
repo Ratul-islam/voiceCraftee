@@ -1,4 +1,4 @@
-/** Languages ListenUp reads, each with voices (same list as the server's) */
+/** Languages voiceCraftee reads, each with voices (same list as the server's) */
 export const LANGS = ['en', 'bn', 'hi', 'es', 'pt', 'fr', 'it', 'ja', 'zh', 'ur', 'id'] as const;
 export type Lang = (typeof LANGS)[number];
 

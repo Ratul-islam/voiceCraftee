@@ -13,3 +13,5 @@ storage
 Dockerfile*
 docker-compose*.yml
 .dockerignore
+# The VM deployment (deploy/) is never part of the image
+deploy

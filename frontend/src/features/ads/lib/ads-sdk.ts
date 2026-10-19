@@ -12,12 +12,13 @@ export const adsAvailable = Platform.OS === 'android' && TurboModuleRegistry.get
 const TEST_UNITS = { banner: 'ca-app-pub-3940256099942544/9214589741', rewarded: 'ca-app-pub-3940256099942544/5224354917' };
 
 /**
- * Ad units from AdMob. Development builds fall back to Google's test ads;
+ * Ad units from AdMob. Development builds always show Google's test ads, so
+ * taps while developing never count against the account as invalid clicks;
  * release builds without real units show no ads at all.
  */
 export const AD_UNITS = {
-  banner: process.env.EXPO_PUBLIC_ADMOB_BANNER_ID || (__DEV__ ? TEST_UNITS.banner : null),
-  rewarded: process.env.EXPO_PUBLIC_ADMOB_REWARDED_ID || (__DEV__ ? TEST_UNITS.rewarded : null),
+  banner: __DEV__ ? TEST_UNITS.banner : process.env.EXPO_PUBLIC_ADMOB_BANNER_ID || null,
+  rewarded: __DEV__ ? TEST_UNITS.rewarded : process.env.EXPO_PUBLIC_ADMOB_REWARDED_ID || null,
 };
 
 interface AdsSdkState {

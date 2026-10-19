@@ -9,18 +9,25 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ActionSheet, SheetAction } from '@/components/ui/action-sheet';
 import { CloudBackground } from '@/components/ui/cloud-background';
 import { IconButton } from '@/components/ui/icon-button';
+import { LoadError } from '@/components/ui/load-error';
 import { PrimaryButton } from '@/components/ui/primary-button';
+import { SkeletonRows } from '@/components/ui/skeleton';
 import { Text } from '@/components/ui/text';
 import { ShelfBanner } from '@/features/ads/components/shelf-banner';
 import { useAuthStore } from '@/features/auth/store/auth.store';
 import { FolderStrip } from '@/features/folders/components/folder-strip';
 import { useFolders } from '@/features/folders/hooks/use-folders';
+import { NotificationBell } from '@/features/notifications/components/notification-bell';
 import { useOfflineStore } from '@/features/offline/offline-files';
 import { usePlayerStore } from '@/features/player/store/player.store';
+import { TourTarget } from '@/features/tour/components/tour-target';
+import { useFirstRunTour } from '@/features/tour/use-first-run-tour';
 import { initials } from '@/features/voices/voice-catalog';
 import { ApiError } from '@/lib/api/api-error';
 import { usePressScale } from '@/lib/use-press-scale';
 import { cardShadow, useTokens } from '@/lib/use-tokens';
+import { useRefreshOnFocus } from '@/lib/use-refresh-on-focus';
+import { lightList } from '@/lib/list-performance';
 
 import { CategoryChips } from '../components/category-chips';
 import { ContinueCard } from '../components/continue-card';
@@ -65,6 +72,9 @@ export default function SoundshelfScreen() {
   const items = data?.items ?? (offline ? Object.values(downloads).map((d) => d.reader.document) : []);
   const shelfEmpty = !!data && data.counts.all === 0 && folders.data?.length === 0;
   const bottomSpace = insets.bottom + (hasPlayer ? 190 : 120);
+  // A new account gets the tour once the shelf (and so its Add button) is in place
+  useFirstRunTour(!isLoading && !folders.isLoading);
+  useRefreshOnFocus();
 
   // While the top card is in view it is the player here, and the mini player stays away;
   // scrolled past it, the mini player comes back and the Import button moves up to clear it
@@ -87,15 +97,18 @@ export default function SoundshelfScreen() {
 
   const header = (
     <View className="gap-[18px] pb-1" style={{ paddingTop: insets.top + 10 }}>
-      {/* Search is the top of the page; the account sits beside it */}
+      {/* Search is the top of the page; notifications and the account sit beside it */}
       <View className="flex-row items-center gap-2.5 px-5">
         <SearchBar value={query} onChange={setQuery} />
-        <Pressable onPress={() => router.push('/profile')} accessibilityRole="button" accessibilityLabel="Profile" hitSlop={8} className="active:opacity-80">
-          <Avatar size="sm" alt={user?.name ?? user?.email ?? 'Account'}>
-            {user?.avatarUrl ? <Avatar.Image source={{ uri: user.avatarUrl }} /> : null}
-            <Avatar.Fallback>{initials(user?.name ?? user?.email ?? '?')}</Avatar.Fallback>
-          </Avatar>
-        </Pressable>
+        <NotificationBell />
+        <TourTarget id="profile">
+          <Pressable onPress={() => router.push('/profile')} accessibilityRole="button" accessibilityLabel="Profile" hitSlop={8} className="active:opacity-80">
+            <Avatar size="sm" alt={user?.name ?? user?.email ?? 'Account'}>
+              {user?.avatarUrl ? <Avatar.Image source={{ uri: user.avatarUrl }} /> : null}
+              <Avatar.Fallback>{initials(user?.name ?? user?.email ?? '?')}</Avatar.Fallback>
+            </Avatar>
+          </Pressable>
+        </TourTarget>
       </View>
 
       {shelfEmpty ? null : (
@@ -122,10 +135,8 @@ export default function SoundshelfScreen() {
               </IconButton>
             </View>
           </View>
-          {offline ? (
-            <Text variant="caption" className="px-5">
-              {items.length ? 'You’re offline. These downloads play without a connection.' : 'You’re offline. Downloaded items show up here.'}
-            </Text>
+          {offline && items.length ? (
+            <Text variant="caption" className="px-5">You’re offline. These downloads play without a connection.</Text>
           ) : null}
         </>
       )}
@@ -136,6 +147,7 @@ export default function SoundshelfScreen() {
     <CloudBackground>
       <FlatList
         data={items}
+        {...lightList}
         keyExtractor={(d) => d.id}
         renderItem={({ item, index }) => (
           <>
@@ -147,11 +159,18 @@ export default function SoundshelfScreen() {
         )}
         ListHeaderComponent={header}
         ListEmptyComponent={
-          isLoading || (browsing && folders.data?.length) ? null : shelfEmpty ? (
+          isLoading ? (
+            <SkeletonRows className="px-3" />
+          ) : !data && error ? (
+            // Nothing arrived and nothing is downloaded: say so, rather than "your shelf is empty"
+            <LoadError error={error} onRetry={() => void Promise.all([refetch(), folders.refetch()])} retrying={isFetching} />
+          ) : browsing && folders.data?.length ? null : shelfEmpty ? (
             <View className="items-center gap-3 px-10 pt-24">
               <Text variant="h2" className="text-center">Your shelf is empty</Text>
               <Text variant="lead" className="text-center">Add a PDF, an article link, a photo of a page or some text, and it will be read aloud.</Text>
-              <PrimaryButton label="Add something to hear" className="mt-3" onPress={() => router.push('/import')} />
+              <TourTarget id="import" className="mt-3">
+                <PrimaryButton label="Add something to hear" onPress={() => router.push('/import')} />
+              </TourTarget>
             </View>
           ) : (
             <View className="items-center gap-1 px-10 py-12">
@@ -182,6 +201,7 @@ export default function SoundshelfScreen() {
 
       {shelfEmpty ? null : (
         <Animated.View className="absolute right-5" style={[importPlace, importPress.style]}>
+          <TourTarget id="import">
           <Pressable
             onPress={() => router.push('/import')}
             onPressIn={importPress.onPressIn}
@@ -197,6 +217,7 @@ export default function SoundshelfScreen() {
               <Text className="text-[14.5px] font-semibold text-accent-foreground" numberOfLines={1}>Import</Text>
             </Animated.View>
           </Pressable>
+          </TourTarget>
         </Animated.View>
       )}
 

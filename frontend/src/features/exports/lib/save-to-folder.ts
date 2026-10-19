@@ -13,7 +13,7 @@ export class NoFolder extends Error {
   }
 }
 
-const baseName = (title: string) => title.replace(/[\\/:*?"<>|]+/g, '-').replace(/\s+/g, ' ').trim().slice(0, 80) || 'ListenUp audio';
+const baseName = (title: string) => title.replace(/[\\/:*?"<>|]+/g, '-').replace(/\s+/g, ' ').trim().slice(0, 80) || 'voiceCraftee audio';
 
 /** "Title", or "Title (2)" etc., so none of the files about to be saved replace one already there */
 function freeBase(dir: Directory, title: string, extensions: string[]) {

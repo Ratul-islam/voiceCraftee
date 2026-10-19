@@ -49,4 +49,4 @@ export function ownVoiceIn(own: OwnVoiceRef, language: Lang): VoiceDefinition {
 }
 
 /** Explore is public, and a listener's own voice is for their ears and their own files */
-export const ownVoiceIsPrivate = () => new AppError('Your own voice stays private to you. Pick one of ListenUp’s voices to publish with.', 400, 'OWN_VOICE_PRIVATE')
+export const ownVoiceIsPrivate = () => new AppError('Your own voice stays private to you. Pick one of voiceCraftee’s voices to publish with.', 400, 'OWN_VOICE_PRIVATE')

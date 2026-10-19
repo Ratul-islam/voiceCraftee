@@ -1,5 +1,5 @@
 export const API_PREFIX = '/api/v1'
-export const APP_NAME = 'TTS'
+export const APP_NAME = 'voiceCraftee'
 
 // JWT lifetimes
 export const ACCESS_TOKEN_TTL_SECONDS = 15 * 60

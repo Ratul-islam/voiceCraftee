@@ -8,8 +8,11 @@ import { usePurchaserIdentity } from '@/features/billing/hooks/use-store';
 import { ExportNotices } from '@/features/exports/components/export-notices';
 import { resumeExports } from '@/features/exports/lib/export-runner';
 import { useInstallReferrerInvite } from '@/features/invites/hooks';
+import { useNotificationSetup } from '@/features/notifications/hooks';
 import { resumeDownloads } from '@/features/offline/offline-download';
+import { MinutesUpSheet } from '@/features/player/components/minutes-up-sheet';
 import { PlayerNotices } from '@/features/player/components/player-notices';
+import { TourOverlay } from '@/features/tour/components/tour-overlay';
 import { useHomeWidgetSync } from '@/features/widget/use-home-widget-sync';
 
 export default function AppLayout() {
@@ -18,6 +21,7 @@ export default function AppLayout() {
   useAdsStartup();
   useInstallReferrerInvite();
   useHomeWidgetSync();
+  useNotificationSetup();
   useEffect(() => {
     void resumeDownloads();
     // MP3s made while the app was closed are saved now
@@ -35,6 +39,8 @@ export default function AppLayout() {
         <Stack.Screen name="import" options={{ animation: 'slide_from_bottom' }} />
         <Stack.Screen name="share" options={{ animation: 'fade' }} />
       </Stack>
+      <MinutesUpSheet />
+      <TourOverlay />
     </>
   );
 }

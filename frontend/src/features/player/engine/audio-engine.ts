@@ -334,33 +334,60 @@ class AudioEngine {
   }
 
   /**
-   * The server won't voice more right now: use the phone voice for that
-   * language for the rest of this session. False if that's not possible.
+   * The server can't voice more right now (the daily cap, or the voice service
+   * down or stuck): the phone voice reads that language for the rest of this
+   * session. False if it can't, or the load is no longer `wanted`.
+   * Running out of minutes asks the listener instead (`askAfterMinutes`).
    */
-  private fallBackToPhone(index: number, error: unknown) {
-    // Out of minutes, the daily cap, or the voice service down or stuck
-    if (!phoneVoice.isAvailable || !hasErrorCode(error, 'USAGE_LIMIT_REACHED', 'BUDGET_PAUSED', 'PROVIDER_TIMEOUT', 'PROVIDER_ERROR')) return false;
+  private async fallBackToPhone(index: number, error: unknown, wanted: () => boolean) {
+    if (!phoneVoice.isAvailable || !hasErrorCode(error, 'BUDGET_PAUSED', 'PROVIDER_TIMEOUT', 'PROVIDER_ERROR')) return false;
     const lang = get().chunks[index]?.language ?? 'en';
-    const tier = get().tiers[lang];
-    if (tier === 'phone') return false;
+    if (get().tiers[lang] === 'phone') return false;
+    // Some phones have no speech engine that works: then the server's own message is shown
+    if (!(await phoneVoice.hasEngine()) || !wanted()) return false;
+    this.switchToPhone(lang);
+    set({ notice: { message: "voiceCraftee's voices are busy right now, so it switched to your phone's voice." } });
+    return true;
+  }
 
-    const outOfMinutes = hasErrorCode(error, 'USAGE_LIMIT_REACHED');
-    // Natural voices could be free on this phone instead
-    const offerOnDevice = outOfMinutes && tier === 'natural' && onDeviceVoice.isSupported && !isOnDeviceActive(useOnDeviceStore.getState());
+  /**
+   * Out of minutes for the voice reading a part: playback stops there, and the
+   * listener chooses between getting more minutes and the phone's own voice.
+   */
+  private async askAfterMinutes(index: number, error: unknown) {
+    if (!hasErrorCode(error, 'USAGE_LIMIT_REACHED')) return;
+    const { voice, tier } = this.partVoice(index);
+    if (tier === 'phone') return;
+    const { documentId, chunks } = get();
+    const phone = phoneVoice.isAvailable && (await phoneVoice.hasEngine());
+    if (get().documentId !== documentId) return;
+    set({
+      minutesUp: {
+        language: (chunks[index]?.language ?? 'en') as Lang,
+        tier,
+        voiceId: voice,
+        phoneVoice: phone,
+        // Natural voices could be free on this phone instead
+        offerOnDevice: tier === 'natural' && onDeviceVoice.isSupported && !isOnDeviceActive(useOnDeviceStore.getState()),
+      },
+    });
+  }
+
+  /** Out of minutes, the listener chose the phone's own voice: it reads on from the line that stopped, for the rest of this session */
+  usePhoneVoice() {
+    const asked = get().minutesUp;
+    set({ minutesUp: null });
+    if (!asked?.phoneVoice) return;
+    this.switchToPhone(asked.language);
+    void this.loadChunkAtChar(get().chunkIndex, spokenLineStart(), true);
+  }
+
+  private switchToPhone(lang: Lang) {
     set((s) => ({
       voices: { ...s.voices, [lang]: `phone-${lang}` },
       tiers: { ...s.tiers, [lang]: 'phone' },
       expressive: { ...s.expressive, [lang]: false },
-      notice: {
-        message: outOfMinutes
-          ? `You're out of ${tier === 'expressive' ? 'Expressive' : 'Natural'} minutes, so ListenUp switched to your phone's voice.`
-          : "ListenUp's voices are busy right now, so it switched to your phone's voice.",
-        showPlans: outOfMinutes,
-        offerAd: outOfMinutes && tier === 'natural',
-        offerOnDevice,
-      },
     }));
-    return true;
   }
 
   private warmNext(index: number) {
@@ -438,8 +465,11 @@ class AudioEngine {
       this.updateLockScreen();
       this.warmNext(index + 1);
     } catch (error) {
-      if (token !== this.loadToken) return;
-      if (this.fallBackToPhone(index, error)) return void this.loadChunk(index, offsetMs, autoplay);
+      const wanted = () => token === this.loadToken;
+      if (!wanted()) return;
+      if (await this.fallBackToPhone(index, error, wanted)) return void this.loadChunk(index, offsetMs, autoplay);
+      if (!wanted()) return;
+      void this.askAfterMinutes(index, error);
       player.pause();
       set({ isBuffering: false, isPlaying: false, switchingTo: null, error: getErrorMessage(error), errorCode: codeOf(error) });
     }
@@ -478,8 +508,11 @@ class AudioEngine {
       set((s) => ({ chunks: s.chunks.map((c) => (c.index === index ? { ...c, durationMs, anchors: audio.device ? null : anchors } : c)) }));
       await this.loadChunk(index, msAtChar(chunk.text.length, durationMs, anchors, char), autoplay);
     } catch (error) {
-      if (token !== this.loadToken) return;
-      if (this.fallBackToPhone(index, error)) return void this.loadChunk(index, 0, autoplay);
+      const wanted = () => token === this.loadToken;
+      if (!wanted()) return;
+      if (await this.fallBackToPhone(index, error, wanted)) return void this.loadChunk(index, 0, autoplay);
+      if (!wanted()) return;
+      void this.askAfterMinutes(index, error);
       set({ isBuffering: false, isPlaying: false, switchingTo: null, error: getErrorMessage(error), errorCode: codeOf(error) });
     }
   }
@@ -535,8 +568,8 @@ class AudioEngine {
     const { starts, total } = timeline(chunks);
     const metadata = {
       title: document.title,
-      artist: document.author ?? 'ListenUp',
-      albumTitle: 'ListenUp',
+      artist: document.author ?? 'voiceCraftee',
+      albumTitle: 'voiceCraftee',
       timelineDurationMs: total,
       // A part voiced on the phone plays as several files
       timelineOffsetMs: (starts[chunkIndex] ?? 0) + (this.device?.index === chunkIndex ? this.device.startMs : 0),

@@ -260,7 +260,7 @@ export class ExpressionsService {
     const doc = await this.readyDocument(userId, documentId)
     await this.assertPlus(userId)
     const voice = findVoice(voiceId)
-    if (voiceId && (!voice || !isServerVoice(voice))) throw new AppError('Choose one of ListenUp’s voices for a character', 400, 'INVALID_VOICE')
+    if (voiceId && (!voice || !isServerVoice(voice))) throw new AppError('Choose one of voiceCraftee’s voices for a character', 400, 'INVALID_VOICE')
     const cast = readCast(doc.narrationBrief)
     const character = cast.find((c) => c.name === name)
     if (!character) throw new AppError('That character isn’t in this story', 404, 'CHARACTER_NOT_FOUND')

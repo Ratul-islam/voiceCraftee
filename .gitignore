@@ -8,10 +8,26 @@ node_modules/
 # Google Cloud service account keys (Vertex AI): on a host, give the key as an env var instead
 vertex-key.json
 *-key.json
+# Other Google / Firebase credentials, in case one is copied into the project: service accounts
+# (RevenueCat, Firebase push), OAuth client secrets, Vertex keys named by Google
+*firebase-adminsdk*.json
+*service-account*.json
+client_secret*.json
+gen-lang-client-*.json
+# Firebase app settings: EAS builds get them from the GOOGLE_SERVICES_JSON file variable (frontend/app.config.js)
+google-services.json
+GoogleService-Info.plist
 
 # Build output
 dist/
 *.tsbuildinfo
+# App builds downloaded from EAS
+*.aab
+*.apk
+
+# Personal files dropped in the project root (screen recordings and videos people send)
+/*.mp4
+/*.mov
 
 # Backend
 # Prisma client, recreated by `pnpm db:generate`
@@ -70,3 +86,5 @@ RELEASE.md
 ROADMAP.md
 backend/BILLING.md
 backend/DEPLOY.md
+# Landing page build (site/build.mjs)
+site/dist/

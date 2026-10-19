@@ -17,6 +17,7 @@ import { megabytes } from '@/features/offline/offline-panel';
 import { voicesApi } from '@/features/voices/api/voices.api';
 import { haptics } from '@/lib/haptics';
 import { useTokens } from '@/lib/use-tokens';
+import { LoadError } from '@/components/ui/load-error';
 
 import { isFastEnough, isOnDeviceActive, onDeviceVoice, useOnDeviceStore } from '../on-device-voice';
 
@@ -48,7 +49,7 @@ export default function NaturalVoicesScreen() {
 
         {!onDeviceVoice.isSupported ? (
           <GlassCard className="p-4">
-            <Text className="text-[15px] leading-[23px] text-muted">This device can’t run Natural voices itself. They come from ListenUp’s servers.</Text>
+            <Text className="text-[15px] leading-[23px] text-muted">This device can’t run Natural voices itself. They come from voiceCraftee’s servers.</Text>
           </GlassCard>
         ) : progress ? (
           <DownloadProgress />
@@ -73,13 +74,15 @@ export default function NaturalVoicesScreen() {
             <Languages />
             {model.isPending ? (
               <Spinner className="self-center" />
+            ) : model.isError ? (
+              <LoadError error={model.error} onRetry={() => void model.refetch()} retrying={model.isFetching} className="py-2" />
             ) : offered ? (
               <>
                 <PrimaryButton label="Download" onPress={() => (haptics.tap(), void onDeviceVoice.install())} />
                 <Text variant="caption">Use Wi‑Fi if you can. You can pause and carry on later.</Text>
               </>
             ) : (
-              <Text variant="caption">They aren’t ready to download yet. Until then, Natural voices come from ListenUp’s servers.</Text>
+              <Text variant="caption">They aren’t ready to download yet. Until then, Natural voices come from voiceCraftee’s servers.</Text>
             )}
           </GlassCard>
         )}
@@ -100,7 +103,7 @@ function Languages() {
   return (
     <Text className="text-[15px] leading-[23px] text-muted">
       English (American, British and Indian), Hindi, Spanish, Portuguese, French, Italian and Chinese. Japanese voices and the Expressive ones still
-      come from ListenUp’s servers.
+      come from voiceCraftee’s servers.
     </Text>
   );
 }
@@ -121,7 +124,7 @@ function DownloadProgress() {
       <ProgressBar value={progress.phase === 'verifying' ? 1 : progress.done / Math.max(progress.total, 1)} />
       {progress.phase === 'downloading' ? (
         <>
-          <Text variant="caption">Keep ListenUp open until it finishes.</Text>
+          <Text variant="caption">Keep voiceCraftee open until it finishes.</Text>
           <PrimaryButton label="Pause" size="md" variant="secondary" onPress={onDeviceVoice.pause} />
         </>
       ) : null}
@@ -149,7 +152,7 @@ function Installed() {
     : fast
       ? `It speaks ${speedLabel(benchmark.rtf)} faster than real time.`
       : `It speaks at ${speedLabel(benchmark.rtf)} real time, not quite fast enough to keep up, so listening could pause between parts. ${
-          useAnyway ? 'You chose to use it anyway.' : 'Natural voices come from ListenUp’s servers instead and use your monthly minutes.'
+          useAnyway ? 'You chose to use it anyway.' : 'Natural voices come from voiceCraftee’s servers instead and use your monthly minutes.'
         }`;
 
   return (
@@ -168,7 +171,7 @@ function Manage() {
   const { enabled, useAnyway, benchmark, status } = useOnDeviceStore();
   const slow = !!benchmark && !isFastEnough(useOnDeviceStore.getState());
   const remove = () =>
-    Alert.alert('Remove Natural voices from this phone?', 'They’ll come from ListenUp’s servers again and use your monthly minutes.', [
+    Alert.alert('Remove Natural voices from this phone?', 'They’ll come from voiceCraftee’s servers again and use your monthly minutes.', [
       { text: 'Cancel', style: 'cancel' },
       { text: 'Remove', style: 'destructive', onPress: () => void onDeviceVoice.remove() },
     ]);
@@ -177,7 +180,7 @@ function Manage() {
     <SettingsSection footer={status.version ? `Voice package ${status.version}` : undefined}>
       <SettingsRow
         label="Use on this phone"
-        detail="Off: Natural voices come from ListenUp’s servers."
+        detail="Off: Natural voices come from voiceCraftee’s servers."
         right={<Switch isSelected={enabled} onSelectedChange={onDeviceVoice.setEnabled} accessibilityLabel="Use Natural voices on this phone" />}
       />
       {slow && enabled ? (

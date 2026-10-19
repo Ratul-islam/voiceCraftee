@@ -1,6 +1,6 @@
 import { APP_NAME } from '../../config/constants.js'
 
-const PLACES = ['', '1st', '2nd', '3rd']
+export const PLACES = ['', '1st', '2nd', '3rd']
 
 const escapeHtml = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
 

@@ -5,7 +5,6 @@ import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
 
 import { GlassCard } from '@/components/ui/glass-card';
-import { InlineAlert } from '@/components/ui/inline-alert';
 import { PrimaryButton } from '@/components/ui/primary-button';
 import { Text } from '@/components/ui/text';
 import { BookCover } from '@/features/explore/components/book-cover';
@@ -13,6 +12,8 @@ import { formatMinutes } from '@/features/player/hooks/use-player';
 import { getErrorMessage } from '@/lib/api/api-error';
 import type { Lang } from '@/lib/languages';
 import { useTokens } from '@/lib/use-tokens';
+import { LoadError } from '@/components/ui/load-error';
+import { SkeletonCovers } from '@/components/ui/skeleton';
 
 import type { CommunityItem } from '../api/community.api';
 import { useCommunityFeed, useContest, useHeart, useMyPublications, useWinsSeen } from '../hooks';
@@ -64,15 +65,8 @@ export function CommunityView({ filter }: { filter: Lang | 'all' }) {
   const toggleHeart = (item: CommunityItem) =>
     heart.mutate({ id: item.id, on: !item.hearted }, { onError: (e) => toast.show({ variant: 'danger', label: getErrorMessage(e) }) });
 
-  if (writings.isPending || clips.isPending) return <Spinner color={t.accent} className="my-10 self-center" />;
-  if (writings.isError) {
-    return (
-      <View className="gap-3">
-        <InlineAlert message={getErrorMessage(writings.error)} />
-        <PrimaryButton label="Try again" variant="secondary" onPress={() => void writings.refetch()} />
-      </View>
-    );
-  }
+  if (writings.isError) return <LoadError error={writings.error} onRetry={() => void writings.refetch()} retrying={writings.isFetching} />;
+  if (writings.isPending || clips.isPending) return <SkeletonCovers />;
 
   const posts = mine.data ?? [];
   const checking = posts.filter((p) => p.status === 'CHECKING').length;

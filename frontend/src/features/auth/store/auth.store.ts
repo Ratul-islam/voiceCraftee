@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 
 import { forgetPurchaser } from '@/features/billing/lib/purchases';
+import { forgetThisPhone } from '@/features/notifications/lib/push';
 import { audioEngine } from '@/features/player/engine/audio-engine';
 import { updateHomeWidget } from '@/features/widget/home-widget';
 import { SIGNED_OUT } from '@/features/widget/widget-snapshot';
@@ -17,6 +18,11 @@ const REFRESH_TOKEN_KEY = 'auth.refreshToken';
 const USER_KEY = 'auth.user';
 
 type AuthStatus = 'loading' | 'signedIn' | 'signedOut';
+
+// How long a start waits for the server before opening with the saved profile
+const SLOW_START_MS = 4000;
+
+const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 interface AuthState {
   status: AuthStatus;
@@ -48,16 +54,23 @@ export const useAuthStore = create<AuthState & AuthActions>()((set) => ({
       return;
     }
 
+    const refresh = refreshAccessToken();
     try {
-      await refreshAccessToken();
+      // On a slow connection the refresh can take the whole request timeout;
+      // with a saved profile the app opens after a short wait instead, and
+      // requests made meanwhile share the refresh still under way
+      await (cachedUser ? Promise.race([refresh, wait(SLOW_START_MS)]) : refresh);
     } catch {
-      // Offline at launch: let the user in with the cached profile; the next
-      // API call refreshes the session once the server is reachable.
-      if (cachedUser) {
-        set({ status: 'signedIn', user: JSON.parse(cachedUser) as User, accessToken: null });
-      } else {
-        set({ status: 'signedOut' });
-      }
+      // Offline at launch: handled below
+    }
+    refresh.catch(() => {});
+    // Still undecided (offline, or slow): let the user in with the cached
+    // profile; the next API call refreshes the session once the server answers
+    if (useAuthStore.getState().status !== 'loading') return;
+    if (cachedUser) {
+      set({ status: 'signedIn', user: JSON.parse(cachedUser) as User, accessToken: null });
+    } else {
+      set({ status: 'signedOut' });
     }
   },
 
@@ -70,6 +83,8 @@ export const useAuthStore = create<AuthState & AuthActions>()((set) => ({
 
   signOut: async () => {
     const refreshToken = await secureStorage.get(REFRESH_TOKEN_KEY);
+    // While still signed in: this phone stops getting the account's notifications
+    await forgetThisPhone();
     await clearSession();
     // Best effort: the local session is already gone either way
     if (refreshToken) authApi.logout(refreshToken).catch(() => {});

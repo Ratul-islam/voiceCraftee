@@ -102,6 +102,12 @@ const envSchema = z
     // subscriptions; the webhook secret is the Authorization value set on RevenueCat's webhook.
     REVENUECAT_SECRET_KEY: optional,
     REVENUECAT_WEBHOOK_SECRET: optional,
+    // Push notifications go through Expo's push service. With "Enhanced security for push
+    // notifications" on (expo.dev → project → Credentials), sends need this access token
+    EXPO_ACCESS_TOKEN: optional,
+    // Lets the team's tools (`pnpm notify`, later a dashboard) send offers: the Authorization
+    // value on /api/v1/admin/*. Unset turns those routes off. At least 32 random characters
+    ADMIN_API_KEY: z.preprocess((v) => (v === '' ? undefined : v), z.string().min(32).optional()),
     // Rewarded ads: true once AdMob's server-side verification callback is set up
     // (<API>/api/v1/ads/rewards/verify). Until then the app reports rewards itself.
     ADMOB_SSV: z
@@ -109,7 +115,7 @@ const envSchema = z
       .default('false')
       .transform((v) => v === 'true'),
     // Android package name, for Google Play links in invites
-    ANDROID_PACKAGE: z.string().default('dev.ratul.tts'),
+    ANDROID_PACKAGE: z.string().default('com.voicecraftee.app'),
     PORT: z.coerce.number().int().positive().default(8000),
     // How many proxies in front of the API add an X-Forwarded-For entry (Render and Vercel: 1;
     // add one if Cloudflare is put in front). Only those entries are trusted for the client's address
@@ -120,6 +126,10 @@ const envSchema = z
     DATABASE_POOL_MAX: z.coerce.number().int().positive().default(5),
     // pg-boss's own connections (fetching and finishing jobs; the jobs' work uses Prisma's)
     QUEUE_POOL_MAX: z.coerce.number().int().positive().default(3),
+    // Server error reports (Sentry, a Node.js project apart from the app's). Empty means off;
+    // they're only sent with NODE_ENV=production
+    SENTRY_DSN: z.preprocess((v) => (v === '' ? undefined : v), z.url().optional()),
+    SENTRY_ENVIRONMENT: z.string().default('production'),
     // Run queue workers in this process. Local dev: true. Vercel API: false (a separate
     // always-on process runs `node dist/worker.js` instead)
     RUN_WORKERS: z

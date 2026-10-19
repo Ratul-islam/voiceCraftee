@@ -2,7 +2,8 @@ import { createHash, timingSafeEqual } from 'node:crypto'
 import { env } from '../../config/env.js'
 import { billingConfigured, getSubscriber, type RcEntitlement, type RcSubscriber } from '../../lib/revenuecat.js'
 import { AppError } from '../../utils/AppError.js'
-import { PLAN_ENTITLEMENTS, STUDIO_PACKS, type PlanId } from '../plans/plan-catalog.js'
+import { notifications } from '../notifications/notifications.factory.js'
+import { PLAN_ENTITLEMENTS, planFor, STUDIO_PACKS, type PlanId } from '../plans/plan-catalog.js'
 import type { BillingRepository } from './billing.repository.js'
 import type { WebhookBody } from './billing.schema.js'
 
@@ -44,7 +45,19 @@ export class BillingService {
 
     for (const user of users) {
       if (event.country_code && event.type !== 'TRANSFER') await this.billingRepository.setCountry(user.id, event.country_code.toUpperCase())
-      await this.sync(user.id)
+      const { plan } = await this.sync(user.id)
+      // Google Play couldn't take the payment: the plan stays on for a grace period, then ends
+      if (event.type === 'BILLING_ISSUE') {
+        const name = planFor(plan === 'free' ? 'plus' : plan).name
+        await notifications.notifyQuietly(user.id, {
+          kind: 'updates',
+          topic: 'billing-issue',
+          title: 'There’s a problem with your payment',
+          body: `Google Play couldn’t renew your ${name} plan. Update your payment method in Google Play to keep it.`,
+          url: '/plans',
+          dedupeKey: `billing-issue:${event.id ?? new Date().toISOString().slice(0, 10)}`,
+        })
+      }
     }
     return { synced: users.length }
   }
@@ -60,7 +73,18 @@ export class BillingService {
       for (const p of purchases) await this.billingRepository.creditPack(userId, p.id, productId, minutes * 60, p.is_sandbox)
     }
 
+    const before = (await this.billingRepository.findPlan(userId))?.plan
     const user = await this.billingRepository.setPlan(userId, plan, expiresAt, renews)
+    if (before && before !== 'free' && plan === 'free') {
+      await notifications.notifyQuietly(userId, {
+        kind: 'updates',
+        topic: 'plan-ended',
+        title: `Your ${planFor(before).name} plan has ended`,
+        body: 'You’re on Free now. Your documents, scripts and voice are kept for when you’re back.',
+        url: '/plans',
+        dedupeKey: `plan-ended:${new Date().toISOString().slice(0, 10)}`,
+      })
+    }
     return { ...user, managementUrl: subscriber.management_url }
   }
 

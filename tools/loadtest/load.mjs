@@ -1,4 +1,4 @@
-// Load generator for the ListenUp API: setup (imports), stress ramp, spike, and focused tests.
+// Load generator for the voiceCraftee API: setup (imports), stress ramp, spike, and focused tests.
 // Usage: node load.mjs <phase> ; results are appended as JSON lines to results.jsonl
 import { createHmac, randomBytes } from 'node:crypto'
 import { appendFileSync, readFileSync, writeFileSync, existsSync } from 'node:fs'

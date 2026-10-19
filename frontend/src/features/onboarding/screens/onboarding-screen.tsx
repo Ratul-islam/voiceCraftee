@@ -12,7 +12,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AppMark } from '@/components/ui/app-mark';
+import { BrandLogo } from '@/components/ui/brand-logo';
 import { CloudBackground } from '@/components/ui/cloud-background';
 import { GlassCard } from '@/components/ui/glass-card';
 import { IconTile } from '@/components/ui/icon-tile';
@@ -39,7 +39,7 @@ function IntroStep({ width }: { width: number }) {
   return (
     <ScrollView style={{ width }} contentContainerClassName="flex-grow justify-center gap-10 px-5 pb-6 pt-4" showsVerticalScrollIndicator={false}>
       <View className="items-center gap-5">
-        <AppMark size={96} active={speaking} />
+        <BrandLogo size={96} active={speaking} />
         <View className="items-center gap-2">
           <Wordmark />
           <Text variant="lead" className="max-w-[300px] text-center">

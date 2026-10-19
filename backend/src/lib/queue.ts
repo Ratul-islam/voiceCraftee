@@ -1,5 +1,6 @@
 import { PgBoss } from 'pg-boss'
 import { env } from '../config/env.js'
+import { reportError } from './crash-reports.js'
 
 /**
  * Background jobs stored in Postgres (schema "pgboss"), so no extra infrastructure is needed.
@@ -15,6 +16,20 @@ export const queue = new PgBoss({
   max: env.RUN_WORKERS ? env.QUEUE_POOL_MAX : 1,
 })
 
+// Every job's unexpected failure goes to the error reports (pg-boss then retries the job as before)
+const work = queue.work.bind(queue) as (name: string, ...args: unknown[]) => Promise<string>
+queue.work = ((name: string, ...args: unknown[]) => {
+  const handler = args.pop() as (jobs: unknown) => Promise<unknown>
+  return work(name, ...args, async (jobs: unknown) => {
+    try {
+      return await handler(jobs)
+    } catch (e) {
+      reportError(e, { job: name })
+      throw e
+    }
+  })
+}) as typeof queue.work
+
 export const QUEUES = {
   processDocument: 'document.process',
   autoExpression: 'document.auto-expression',
@@ -28,6 +43,9 @@ export const QUEUES = {
   settleContests: 'community.settle-contests',
   renewOwnVoices: 'own-voice.renew',
   voiceTranslation: 'voice.translate',
+  sendCampaign: 'notifications.campaign',
+  pushReceipts: 'notifications.receipts',
+  scheduledNotifications: 'notifications.hourly',
 } as const
 
 // Translating a whole book can take a while. Exports and downloads run in 10-minute steps
@@ -78,7 +96,7 @@ export interface TranslateDocumentJob {
 
 export interface PublishCommunityJob {
   publicationId: string
-  /** Restored by the ListenUp team after the AI check wrongly turned it down */
+  /** Restored by the voiceCraftee team after the AI check wrongly turned it down */
   skipCheck?: boolean
 }
 
@@ -88,6 +106,15 @@ export interface VoiceTranslationJob {
 
 export interface AutoExpressionJob {
   documentId: string
+}
+
+export interface SendCampaignJob {
+  campaignId: string
+}
+
+/** Pushes Expo accepted, to check a few minutes later for phones that are gone */
+export interface PushReceiptsJob {
+  tickets: { id: string; token: string }[]
 }
 
 let started: Promise<void> | undefined

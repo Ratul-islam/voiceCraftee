@@ -16,7 +16,7 @@ interface VoiceNoteFile {
 
 const safeName = (text: string, ext: string) => {
   const words = text.replace(/\s+/g, ' ').trim().split(' ').slice(0, 6).join(' ');
-  return `ListenUp – ${words.replace(/[\\/:*?"<>|]/g, '').slice(0, 60).trim() || 'voice note'}.${ext}`;
+  return `voiceCraftee – ${words.replace(/[\\/:*?"<>|]/g, '').slice(0, 60).trim() || 'voice note'}.${ext}`;
 };
 
 /** A fresh cache folder per note, so the shared file keeps its friendly name */

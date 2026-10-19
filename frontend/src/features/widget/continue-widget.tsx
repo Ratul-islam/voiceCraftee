@@ -23,7 +23,7 @@ const COMPACT_BELOW = 100;
 const DIGEST_FROM = 150;
 const PADDING = 16;
 
-const link = (path: string) => ({ clickAction: 'OPEN_URI', clickActionData: { uri: `listenup://${path}` } });
+const link = (path: string) => ({ clickAction: 'OPEN_URI', clickActionData: { uri: `voicecraftee://${path}` } });
 
 const playIcon = (color: string) =>
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M8 5.2v13.6c0 .8.9 1.3 1.6.9l10.6-6.8c.6-.4.6-1.3 0-1.7L9.6 4.4C8.9 4 8 4.4 8 5.2z" fill="${color}"/></svg>`;
@@ -66,7 +66,7 @@ function DigestRow({ theme }: { theme: Theme }) {
 
 /** Nothing to continue: signed out, or nothing played yet */
 function Empty({ theme, snapshot, compact }: { theme: Theme; snapshot: WidgetSnapshot; compact: boolean }) {
-  const title = snapshot.signedIn ? 'Nothing playing yet' : 'ListenUp';
+  const title = snapshot.signedIn ? 'Nothing playing yet' : 'voiceCraftee';
   const caption = snapshot.signedIn ? 'Find a free classic in Explore' : 'Sign in to pick up where you left off';
   return (
     <FlexWidget

@@ -41,6 +41,12 @@ export const phoneVoice = {
     return native ? native.getVoicesAsync() : { engine: null, voices: [] as PhoneVoice[] };
   },
 
+  /** Whether the phone's speech engine works at all (some phones have none, or block it) */
+  async hasEngine() {
+    const { engine } = await this.getVoices().catch(() => ({ engine: null }));
+    return engine != null;
+  },
+
   /** Whether an installed voice speaks this language ("bn", "en", …) */
   async hasLanguage(language: string) {
     const { voices } = await this.getVoices();

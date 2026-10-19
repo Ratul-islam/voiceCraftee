@@ -1,6 +1,7 @@
 import { CONTEST_MIN_HEARTS, CONTEST_PRIZE_MINUTES, CONTEST_SETTLE_DELAY_HOURS, CONTEST_VOTER_MIN_DAYS } from '../../config/constants.js'
 import { sendEmail } from '../../utils/email.js'
-import { contestWinEmail } from './community.emails.js'
+import { notifications } from '../notifications/notifications.factory.js'
+import { contestWinEmail, monthName, PLACES } from './community.emails.js'
 import type { CommunityRepository, Standing } from './community.repository.js'
 import { coverUrls, currentMonth, monthEnd, toItem } from './community.service.js'
 
@@ -99,7 +100,34 @@ export class ContestService {
       const given = await this.communityRepository.settle(month, wins)
       console.log(`[contest] ${month} settled: ${given.length} prize(s)`)
       await this.emailWinners(month, given).catch((e) => console.error(`[contest] winner emails for ${month} failed`, e))
+      await this.notifyResults(month, given)
     }
+  }
+
+  /** Winners hear what they won; everyone else who entered, that the results are out */
+  private async notifyResults(month: string, wins: { userId: string; board: string; place: number; title: string; seconds: number }[]) {
+    if (!wins.length) return
+    const when = monthName(month)
+    for (const win of wins) {
+      await notifications.notifyQuietly(win.userId, {
+        kind: 'community',
+        topic: 'contest-won',
+        title: `You came ${PLACES[win.place]} in the ${when} contest!`,
+        body: `“${win.title}” won ${Math.round(win.seconds / 60)} Expressive minutes. They’re already in your account.`,
+        url: '/community/mine',
+        dedupeKey: `contest-won:${month}:${win.board}:${win.place}`,
+      })
+    }
+    const winners = new Set(wins.map((w) => w.userId))
+    const others = (await this.communityRepository.contestEntrants(month)).filter((id) => !winners.has(id))
+    await notifications.notifyManyQuietly(others, {
+      kind: 'community',
+      topic: 'contest-results',
+      title: `The ${when} contest results are in`,
+      body: 'See which pieces listeners loved most in Explore. This month’s contest is open now.',
+      url: '/explore',
+      dedupeKey: `contest-results:${month}`,
+    })
   }
 
   private async emailWinners(month: string, wins: { userId: string; place: number; title: string; seconds: number }[]) {

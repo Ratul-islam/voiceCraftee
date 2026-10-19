@@ -69,7 +69,7 @@ export function OfflinePanel({ document }: { document: DocumentSummary }) {
             : `Downloading ${progress.done} of ${progress.total}…`}
         </Text>
         <ProgressBar value={progress.done / Math.max(progress.total, 1)} />
-        <Text variant="caption">Keep ListenUp open until it finishes.</Text>
+        <Text variant="caption">Keep voiceCraftee open until it finishes.</Text>
       </View>
     );
   }

@@ -11,6 +11,7 @@ import { PrimaryButton } from '@/components/ui/primary-button';
 import { ChoiceChips, ScreenHeader, SettingsSection } from '@/components/ui/settings';
 import { Text } from '@/components/ui/text';
 import { audioEngine } from '@/features/player/engine/audio-engine';
+import { crashReportsEnabled, crashReportsEnvironment, reportError } from '@/lib/crash-reports';
 import { useTokens } from '@/lib/use-tokens';
 import { kokoroVoice, type KokoroBenchmark, type KokoroProvider } from '@/modules/kokoro-voice';
 
@@ -34,6 +35,7 @@ const SAMPLES: Record<string, string> = {
 /**
  * Test screen for Natural voices on the phone (long-press the intro on the
  * Natural voices page): speed by thread count and backend, and every voice.
+ * Also checks crash reports reach Sentry from a release build.
  */
 export default function KokoroLabScreen() {
   const insets = useSafeAreaInsets();
@@ -48,6 +50,7 @@ export default function KokoroLabScreen() {
   const [busy, setBusy] = useState(false);
   const [last, setLast] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [testSent, setTestSent] = useState(false);
 
   const run = async (work: () => Promise<void>) => {
     setBusy(true);
@@ -137,6 +140,38 @@ export default function KokoroLabScreen() {
             <PrimaryButton label="Speak" size="md" isLoading={busy} isDisabled={!status.installed || !text.trim()} onPress={() => void speak()} />
             {last ? <Text variant="caption">{last}</Text> : null}
             <PrimaryButton label="Free the model’s memory" size="md" variant="secondary" onPress={() => void kokoroVoice.release()} />
+          </View>
+        </SettingsSection>
+
+        <SettingsSection title="Crash reports">
+          <View className="gap-2 p-3">
+            <Text variant="caption">
+              {crashReportsEnabled
+                ? `On in this build: reports go to Sentry as “${crashReportsEnvironment}”.`
+                : 'Off in this build (development builds keep errors in the console).'}
+            </Text>
+            <PrimaryButton
+              label={testSent ? 'Test error sent' : 'Send a test error'}
+              size="md"
+              variant="secondary"
+              isDisabled={!crashReportsEnabled}
+              onPress={() => {
+                reportError(new Error('Test error from the Voice lab'));
+                setTestSent(true);
+              }}
+            />
+            {/* Thrown outside React, so nothing catches it: the app closes the way a real crash
+                does, and Sentry sends the report with the masked recording of the last moments */}
+            <PrimaryButton
+              label="Crash the app"
+              size="md"
+              variant="secondary"
+              onPress={() =>
+                setTimeout(() => {
+                  throw new Error('Test crash from the Voice lab');
+                })
+              }
+            />
           </View>
         </SettingsSection>
       </ScrollView>

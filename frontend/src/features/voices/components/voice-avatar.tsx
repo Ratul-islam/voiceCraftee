@@ -109,8 +109,9 @@ function WaveBar({ index, rest, height }: { index: number; rest: number; height:
     scale.value = withDelay(index * 90, withRepeat(withSequence(withTiming(1, { duration: 260 + index * 40 }), withTiming(0.3, { duration: 300 })), -1, true));
     return () => cancelAnimation(scale);
   }, [index, scale, reduceMotion]);
-  const style = useAnimatedStyle(() => ({ height: Math.max(scale.value * height, 3) }));
-  return <Animated.View style={[{ width: 3, borderRadius: 2, backgroundColor: '#ffffff' }, style]} />;
+  // Scaled rather than resized, so a bouncing bar never makes the screen lay itself out again
+  const style = useAnimatedStyle(() => ({ transform: [{ scaleY: Math.max(scale.value, 3 / height) }] }));
+  return <Animated.View style={[{ width: 3, height, borderRadius: 2, backgroundColor: '#ffffff' }, style]} />;
 }
 
 /** Five white bars bouncing, for "this voice is speaking" */

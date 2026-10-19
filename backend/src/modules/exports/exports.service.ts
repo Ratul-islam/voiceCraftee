@@ -10,6 +10,7 @@ import { queue, QUEUES, startQueue, type ExportAudioJob } from '../../lib/queue.
 import { storage } from '../../lib/storage/storage.js'
 import { AppError } from '../../utils/AppError.js'
 import { LANGS, type Lang } from '../ingestion/text/language.js'
+import { notifications } from '../notifications/notifications.factory.js'
 import { planAtLeast } from '../plans/plan-catalog.js'
 import { lexiconFor } from '../pronunciations/lexicon-cache.js'
 import type { Lexicon } from '../pronunciations/lexicon.js'
@@ -510,7 +511,8 @@ export class ExportsService {
     }
     await Promise.all(EXTRAS.map((ext) => storage.put(subtitleKey(storageKey, ext), Buffer.from(extras[ext][0], 'utf8'), extras[ext][1])))
 
-    const before = (await this.exportsRepository.findDocument(documentId))?.export?.storageKey ?? null
+    const doc = await this.exportsRepository.findDocument(documentId)
+    const before = doc?.export?.storageKey ?? null
     const latest = await this.exportsRepository.updateForJob(documentId, jobId, {
       status: 'READY',
       // What was actually built, in case the document changed after the export was requested
@@ -524,6 +526,18 @@ export class ExportsService {
     const unused = latest ? before : storageKey
     if (unused && unused !== (latest ? storageKey : before)) {
       await Promise.all([unused, ...EXTRAS.map((ext) => subtitleKey(unused, ext))].map((key) => storage.delete(key).catch(() => {})))
+    }
+    // It takes a while: the listener has often left the app by now
+    if (latest && doc) {
+      const podcast = !!doc.podcastAddedAt
+      await notifications.notifyQuietly(userId, {
+        kind: 'updates',
+        topic: 'export-ready',
+        title: podcast ? 'New in your podcast' : 'Your MP3 is ready',
+        body: podcast ? `“${doc.title}” is in your private podcast.` : `“${doc.title}” is ready to save or share.`,
+        url: podcast ? '/podcast' : '/exports',
+        dedupeKey: `export:${documentId}:${renderKey}`,
+      })
     }
   }
 

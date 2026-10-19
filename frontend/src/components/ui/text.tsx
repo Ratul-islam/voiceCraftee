@@ -5,7 +5,7 @@ const text = tv({
   base: 'font-sans text-foreground',
   variants: {
     variant: {
-      /** "ListenUp" wordmark size */
+      /** "voiceCraftee" wordmark size */
       display: 'text-[44px] font-extrabold leading-[52px] tracking-[-1.2px]',
       /** Screen titles: "Your Soundshelf" */
       h1: 'text-[32px] font-extrabold leading-[38px] tracking-[-0.9px]',

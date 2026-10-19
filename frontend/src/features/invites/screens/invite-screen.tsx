@@ -1,6 +1,6 @@
 import * as Clipboard from 'expo-clipboard';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Spinner, useToast } from 'heroui-native';
+import { useToast } from 'heroui-native';
 import { Copy, Gift, Share2 } from 'lucide-react-native';
 import { useState } from 'react';
 import { ScrollView, Share, TextInput, View } from 'react-native';
@@ -15,6 +15,8 @@ import { Text } from '@/components/ui/text';
 import { getErrorMessage } from '@/lib/api/api-error';
 import { haptics } from '@/lib/haptics';
 import { useTokens } from '@/lib/use-tokens';
+import { LoadingState } from '@/components/ui/load-error';
+import { SkeletonPanel } from '@/components/ui/skeleton';
 
 import { useInvites, useRedeemInvite } from '../hooks';
 
@@ -24,7 +26,8 @@ export default function InviteScreen() {
   const t = useTokens();
   const { toast } = useToast();
   const params = useLocalSearchParams<{ code?: string }>();
-  const { data } = useInvites();
+  const invites = useInvites();
+  const { data } = invites;
   const redeem = useRedeemInvite();
   const [friendCode, setFriendCode] = useState(params.code ?? '');
 
@@ -32,7 +35,7 @@ export default function InviteScreen() {
     if (!data) return;
     await Share.share({
       message:
-        `I listen to my PDFs, articles and notes with ListenUp. Use my code ${data.code} and we both get ` +
+        `I listen to my PDFs, articles and notes with voiceCraftee. Use my code ${data.code} and we both get ` +
         `free minutes of its most natural voices: ${data.link}`,
     });
   };
@@ -66,7 +69,7 @@ export default function InviteScreen() {
         <ScreenHeader title="Invite friends" onBack={router.back} />
 
         {!data ? (
-          <Spinner color={t.accent} />
+          <LoadingState query={invites} placeholder={<SkeletonPanel />} />
         ) : (
           <>
             <GlassCard className="items-center gap-4 p-6">

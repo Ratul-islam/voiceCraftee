@@ -7,13 +7,14 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CloudBackground } from '@/components/ui/cloud-background';
 import { GlassCard } from '@/components/ui/glass-card';
-import { InlineAlert } from '@/components/ui/inline-alert';
 import { ScreenHeader } from '@/components/ui/settings';
 import { Text } from '@/components/ui/text';
 import { BookCover } from '@/features/explore/components/book-cover';
 import { formatMinutes } from '@/features/player/hooks/use-player';
 import { getErrorMessage } from '@/lib/api/api-error';
 import { useTokens } from '@/lib/use-tokens';
+import { LoadError } from '@/components/ui/load-error';
+import { SkeletonRows } from '@/components/ui/skeleton';
 
 import type { CommunityItem, PublicationStatus } from '../api/community.api';
 import { PublicationSheet, type PublicationTarget } from '../components/publication-sheet';
@@ -33,7 +34,6 @@ const STATUS: Record<PublicationStatus, { label: string; tone: 'accent' | 'muted
 /** Everything you've published: where each stands, its hearts and listens, and what to do about any that need you */
 export default function MyPublicationsScreen() {
   const insets = useSafeAreaInsets();
-  const t = useTokens();
   const mine = useMyPublications();
   const player = useClipPlayer();
   const [open, setOpen] = useState<PublicationTarget | null>(null);
@@ -43,10 +43,10 @@ export default function MyPublicationsScreen() {
       <ScrollView contentContainerStyle={{ paddingTop: insets.top + 6, paddingBottom: insets.bottom + 40, paddingHorizontal: 20, gap: 16 }}>
         <ScreenHeader title="Your posts" onBack={router.back} />
         {mine.isPending ? (
-          <Spinner color={t.accent} className="my-10 self-center" />
+          <SkeletonRows count={4} />
         ) : mine.isError ? (
-          <InlineAlert message={getErrorMessage(mine.error)} />
-        ) : !mine.data.length ? (
+          <LoadError error={mine.error} onRetry={() => void mine.refetch()} retrying={mine.isFetching} />
+        ) :  !mine.data.length ? (
           <GlassCard className="gap-2 p-6">
             <Text variant="title">Nothing published yet</Text>
             <Text variant="caption">Open a story or poem you wrote, tap ⋯ and choose Publish to Explore. To post a line as a clip, tap it in the player.</Text>

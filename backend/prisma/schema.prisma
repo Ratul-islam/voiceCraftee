@@ -79,6 +79,8 @@ model User {
   blockedBy          UserBlock[]          @relation("Blocked")
   contestWins        ContestWin[]
   spendDays          UserSpendDay[]
+  pushDevices        PushDevice[]
+  notifications      Notification[]
 
   @@index([closedAt])
   @@index([invitedById])
@@ -593,6 +595,12 @@ model UserPreference {
   dailyGoalMinutes Int      @default(30)
   // Start the next unfinished shelf item when one finishes
   autoPlayNext     Boolean  @default(true)
+  // Which notifications they get (notifications.kinds.ts): offers from the team, "it's ready" and
+  // minutes/plan news, nudges to come back, and Explore's Community
+  notifyOffers     Boolean  @default(true)
+  notifyUpdates    Boolean  @default(true)
+  notifyReminders  Boolean  @default(true)
+  notifyCommunity  Boolean  @default(true)
   updatedAt        DateTime @updatedAt
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -815,4 +823,81 @@ model ContestWin {
   @@unique([month, board, place])
   @@index([userId])
   @@map("contest_wins")
+}
+
+// A phone that gets push notifications for an account, by its Expo push token. A token moves to
+// whoever signs in on that phone; tokens Expo reports as gone are deleted
+model PushDevice {
+  token      String   @id
+  userId     String
+  platform   String
+  createdAt  DateTime @default(now())
+  // Updated each time the app starts signed in
+  lastSeenAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("push_devices")
+}
+
+// One notification for one listener: what their inbox lists, and what was pushed to their phones
+model Notification {
+  id         String    @id @default(uuid())
+  userId     String
+  // offers | updates | reminders | community (each has its own switch and Android channel)
+  kind       String
+  // What it's about, e.g. "export-ready", "minutes-low", "campaign"
+  topic      String
+  title      String
+  body       String
+  // Where a tap goes: a path in the app ("/plans", "/listen?doc=…") or a web page
+  url        String?
+  campaignId String?
+  // Stops one automatic notification going out twice ("minutes-low:natural:2026-10")
+  dedupeKey  String?
+  // When it went to at least one of their phones (null: inbox only)
+  pushedAt   DateTime?
+  readAt     DateTime?
+  openedAt   DateTime?
+  createdAt  DateTime  @default(now())
+
+  user     User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  campaign NotificationCampaign? @relation(fields: [campaignId], references: [id], onDelete: SetNull)
+
+  @@unique([userId, dedupeKey])
+  @@index([userId, createdAt])
+  @@index([campaignId])
+  @@index([kind, createdAt])
+  @@map("notifications")
+}
+
+enum CampaignStatus {
+  SCHEDULED
+  SENDING
+  SENT
+  CANCELLED
+}
+
+// A notification the team writes and sends to a chosen audience (an offer, news), now or later
+model NotificationCampaign {
+  id         String         @id @default(uuid())
+  title      String
+  body       String
+  url        String?
+  // Who it goes to (notifications.schema.ts audienceSchema)
+  audience   Json
+  sendAt     DateTime
+  status     CampaignStatus @default(SCHEDULED)
+  // Listeners it went to, and how many of them got it on a phone
+  recipients Int            @default(0)
+  pushed     Int            @default(0)
+  sentAt     DateTime?
+  createdAt  DateTime       @default(now())
+  updatedAt  DateTime       @updatedAt
+
+  notifications Notification[]
+
+  @@index([status, sendAt])
+  @@map("notification_campaigns")
 }

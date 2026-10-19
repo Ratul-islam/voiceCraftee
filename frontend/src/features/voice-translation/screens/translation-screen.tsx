@@ -22,6 +22,8 @@ import { getErrorMessage } from '@/lib/api/api-error';
 import { haptics } from '@/lib/haptics';
 import { isRtl, LANGUAGE_NAMES } from '@/lib/languages';
 import { useTokens } from '@/lib/use-tokens';
+import { LoadingState } from '@/components/ui/load-error';
+import { SkeletonPanel } from '@/components/ui/skeleton';
 
 import { voiceTranslationApi, type VoiceTranslation } from '../api';
 
@@ -50,7 +52,7 @@ export default function TranslationScreen() {
       <ScrollView contentContainerStyle={{ paddingTop: insets.top + 6, paddingBottom: insets.bottom + 40, paddingHorizontal: 20, gap: 18 }}>
         <ScreenHeader title={doc.data?.title ?? 'Translation'} onBack={router.back} />
         {!tr ? (
-          <Spinner color={t.accent} className="my-8 self-center" />
+          <LoadingState query={state} placeholder={<SkeletonPanel />} />
         ) : tr.status === 'listening' || (tr.status === 'ready' && doc.data?.status !== 'READY' && doc.data?.status !== 'FAILED') ? (
           <View className="items-center gap-3 py-10">
             <Spinner color={t.accent} />
@@ -147,8 +149,8 @@ function Speaker({ tr, documentId }: { tr: VoiceTranslation; documentId: string 
       <GlassCard className="gap-3 p-4">
         <Text className="text-[15px] leading-[22px]">
           {tr.blockedBy === 'plan'
-            ? 'Hearing it in the speaker’s own voice is part of Pro. The script is read in one of ListenUp’s voices meanwhile.'
-            : 'Copying a speaker’s voice isn’t available where you are. The script is read in one of ListenUp’s voices.'}
+            ? 'Hearing it in the speaker’s own voice is part of Pro. The script is read in one of voiceCraftee’s voices meanwhile.'
+            : 'Copying a speaker’s voice isn’t available where you are. The script is read in one of voiceCraftee’s voices.'}
         </Text>
         {tr.blockedBy === 'plan' ? <PrimaryButton label="See plans" variant="secondary" onPress={() => router.push('/plans')} /> : null}
       </GlassCard>

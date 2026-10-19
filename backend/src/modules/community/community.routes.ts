@@ -43,7 +43,7 @@ const communityRoutes: FastifyPluginAsyncZod = async (app) => {
   app.get('/contest', controller.contest)
   app.post('/contest/wins/seen', controller.winsSeen)
 
-  // The ListenUp team (ADMIN_EMAILS)
+  // The voiceCraftee team (ADMIN_EMAILS)
   app.get('/review', controller.reviewQueue)
   app.post('/review/:id', { schema: { params: idParamsSchema, body: reviewBodySchema } }, controller.review)
   app.put('/contests/:month/theme', { schema: { params: contestParamsSchema, body: themeBodySchema } }, controller.setTheme)

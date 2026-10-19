@@ -1,13 +1,10 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { Spinner } from 'heroui-native';
 import { useMemo, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CloudBackground } from '@/components/ui/cloud-background';
 import { GlassCard } from '@/components/ui/glass-card';
-import { InlineAlert } from '@/components/ui/inline-alert';
-import { PrimaryButton } from '@/components/ui/primary-button';
 import { Segmented } from '@/components/ui/segmented';
 import { ChoiceChips } from '@/components/ui/settings';
 import { Text } from '@/components/ui/text';
@@ -15,9 +12,11 @@ import { CommunityView, useCommunityLanguages } from '@/features/community/compo
 import { communityKey } from '@/features/community/hooks';
 import { formatMinutes } from '@/features/player/hooks/use-player';
 import { usePlayerStore } from '@/features/player/store/player.store';
-import { getErrorMessage } from '@/lib/api/api-error';
 import { LANGS, LANGUAGE_NAMES, type Lang } from '@/lib/languages';
 import { useTokens } from '@/lib/use-tokens';
+import { useRefreshOnFocus } from '@/lib/use-refresh-on-focus';
+import { LoadError } from '@/components/ui/load-error';
+import { SkeletonCovers } from '@/components/ui/skeleton';
 
 import type { CatalogItem } from '../api/catalog.api';
 import { BookCover } from '../components/book-cover';
@@ -44,6 +43,7 @@ export default function ExploreScreen() {
   const t = useTokens();
   const client = useQueryClient();
   const catalog = useCatalog();
+  useRefreshOnFocus();
   const hasPlayer = usePlayerStore((s) => !!s.documentId);
   const [shelf, setShelf] = useState<Shelf>('classics');
   const communityLanguages = useCommunityLanguages(shelf === 'community');
@@ -92,12 +92,9 @@ export default function ExploreScreen() {
         {shelf === 'community' ? (
           <CommunityView filter={filter} />
         ) : catalog.isPending ? (
-          <Spinner color={t.accent} className="my-10 self-center" />
+          <SkeletonCovers />
         ) : catalog.isError ? (
-          <View className="gap-3">
-            <InlineAlert message={getErrorMessage(catalog.error)} />
-            <PrimaryButton label="Try again" variant="secondary" onPress={() => void catalog.refetch()} />
-          </View>
+          <LoadError error={catalog.error} onRetry={() => void catalog.refetch()} retrying={catalog.isFetching} />
         ) : (
           <>
             {short.length ? (

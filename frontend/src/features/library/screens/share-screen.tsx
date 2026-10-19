@@ -59,7 +59,7 @@ function localCopy(payload: ResolvedSharePayload, i: number) {
   return { uri: target.uri, name: target.name, mimeType: mime || null };
 }
 
-/** Imports whatever was shared to ListenUp from another app: links, text, files and photos */
+/** Imports whatever was shared to voiceCraftee from another app: links, text, files and photos */
 export default function ShareScreen() {
   const t = useTokens();
   const { toast } = useToast();
@@ -86,7 +86,7 @@ export default function ShareScreen() {
             added.push((await documentsApi.upload(localCopy(payload, i))).title);
           }
         }
-        if (!added.length) throw new Error("ListenUp can't read that. Try a link, text, PDF, Word, ePub or a photo.");
+        if (!added.length) throw new Error("voiceCraftee can't read that. Try a link, text, PDF, Word, ePub or a photo.");
         clearSharedPayloads();
         invalidate();
         haptics.success();

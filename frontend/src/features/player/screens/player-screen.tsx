@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
-import { Spinner, useToast } from 'heroui-native';
+import { useToast } from 'heroui-native';
 import { Bookmark, BookmarkCheck, ChevronDown, Download, Eraser, MoreHorizontal, Paintbrush, PenLine, Sparkles, Trash2, UsersRound } from 'lucide-react-native';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { BackHandler, Pressable, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
@@ -11,6 +11,7 @@ import { ActionSheet, SheetAction } from '@/components/ui/action-sheet';
 import { IconButton } from '@/components/ui/icon-button';
 import { InlineAlert } from '@/components/ui/inline-alert';
 import { PrimaryButton } from '@/components/ui/primary-button';
+import { Skeleton, SkeletonGroup } from '@/components/ui/skeleton';
 import { Text } from '@/components/ui/text';
 import { CommunityHeart } from '@/features/community/components/community-heart';
 import { CastSheet } from '@/features/expression/components/cast-sheet';
@@ -171,19 +172,21 @@ export default function PlayerScreen() {
 
   if (status === 'loading' || status === 'idle') {
     return (
-      <View className="flex-1 items-center justify-center gap-4 bg-background">
-        <Spinner size="lg" color={t.accent} />
-        <Text variant="caption">Opening…</Text>
-      </View>
+      <PlayerWait>
+        <OpeningPage />
+      </PlayerWait>
     );
   }
 
   if (status === 'error' || !document) {
     return (
-      <View className="flex-1 justify-center gap-4 bg-background px-6">
-        <InlineAlert message={error ?? 'Something went wrong.'} />
-        <PrimaryButton label="Back to Soundshelf" variant="secondary" onPress={router.back} />
-      </View>
+      <PlayerWait>
+        <View className="flex-1 justify-center gap-4 px-6 pb-24">
+          <InlineAlert message={error ?? 'Something went wrong.'} />
+          {documentId ? <PrimaryButton label="Try again" onPress={() => void audioEngine.open(documentId)} /> : null}
+          <PrimaryButton label="Back to Soundshelf" variant="secondary" onPress={router.back} />
+        </View>
+      </PlayerWait>
     );
   }
 
@@ -257,6 +260,9 @@ export default function PlayerScreen() {
                     if (!phoneVoice.openInstallVoiceData()) toast.show({ variant: 'danger', label: "This phone can't download voices." });
                   }}
                 />
+              ) : errorCode === 'USAGE_LIMIT_REACHED' ? (
+                // Plays on if minutes were added; otherwise asks again how to go on
+                <PrimaryButton label="Keep listening" size="md" variant="secondary" onPress={() => audioEngine.play()} />
               ) : undefined
             }
           />
@@ -382,6 +388,52 @@ export default function PlayerScreen() {
           );
         })}
       </ActionSheet>
+    </View>
+  );
+}
+
+/** The player before its document is in: a way out, whatever the connection is doing */
+function PlayerWait({ children }: { children: ReactNode }) {
+  const insets = useSafeAreaInsets();
+  const t = useTokens();
+  return (
+    <View className="flex-1 bg-background">
+      <View className="flex-row items-center px-2 pb-1" style={{ paddingTop: insets.top + 4 }}>
+        <IconButton accessibilityLabel="Close player" onPress={router.back}>
+          <ChevronDown size={24} color={t.foreground} />
+        </IconButton>
+      </View>
+      {children}
+    </View>
+  );
+}
+
+const LINE_WIDTHS = ['94%', '100%', '86%', '97%', '62%', '100%', '91%', '78%', '96%', '54%'] as const;
+// Past this, opening is slow enough to say so
+const SLOW_OPEN_MS = 5000;
+
+/** The shape of a page of text while the document loads */
+function OpeningPage() {
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setSlow(true), SLOW_OPEN_MS);
+    return () => clearTimeout(timer);
+  }, []);
+  return (
+    <View className="gap-6 px-6 pt-4">
+      <SkeletonGroup className="gap-3.5">
+        <Skeleton width="72%" height={26} />
+        <Skeleton width="38%" height={12} />
+        <View className="h-3" />
+        {LINE_WIDTHS.map((w, i) => (
+          <Skeleton key={i} width={w} height={17} radius={6} />
+        ))}
+      </SkeletonGroup>
+      {slow ? (
+        <Animated.View entering={FadeIn.duration(300)}>
+          <Text variant="caption" className="text-center">Still opening. The connection seems slow.</Text>
+        </Animated.View>
+      ) : null}
     </View>
   );
 }

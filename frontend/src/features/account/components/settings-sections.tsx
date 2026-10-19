@@ -2,7 +2,7 @@ import Constants from 'expo-constants';
 import * as Linking from 'expo-linking';
 import { router } from 'expo-router';
 import { Switch, useToast } from 'heroui-native';
-import { ChevronRight, FileAudio, FileText, Gift, Languages, Leaf, Mic, Podcast, Shield, ShieldCheck, Star } from 'lucide-react-native';
+import { Bell, ChevronRight, FileAudio, FileText, Gift, Languages, Leaf, Map as MapIcon, Mic, Podcast, Shield, ShieldCheck, Star } from 'lucide-react-native';
 import { Alert, Pressable, View } from 'react-native';
 
 import { GlassCard } from '@/components/ui/glass-card';
@@ -15,6 +15,7 @@ import { showAdPrivacyOptions, useAdsSdk } from '@/features/ads/lib/ads-sdk';
 import { useListeningStats } from '@/features/library/hooks/use-documents';
 import { offlineFiles, useOfflineStore } from '@/features/offline/offline-files';
 import { megabytes } from '@/features/offline/offline-panel';
+import { useTour } from '@/features/tour/tour.store';
 import { offersOwnVoice, useOwnVoice } from '@/features/own-voice/hooks';
 import { isOnDeviceActive, onDeviceVoice, useOnDeviceStore } from '@/features/on-device/on-device-voice';
 import { VoiceAvatar } from '@/features/voices/components/voice-avatar';
@@ -28,7 +29,7 @@ const SPEEDS = [0.75, 1, 1.25, 1.5, 2];
 const GOALS = [15, 30, 45, 60];
 const THEMES: ThemePreference[] = ['system', 'light', 'dark'];
 const THEME_LABELS: Record<ThemePreference, string> = { system: 'Match phone', light: 'Light', dark: 'Dark' };
-const PACKAGE = Constants.expoConfig?.android?.package ?? 'dev.ratul.tts';
+const PACKAGE = Constants.expoConfig?.android?.package ?? 'com.voicecraftee.app';
 // Language tiles shown before "All languages"
 const FIRST_LANGUAGES = 5;
 
@@ -39,6 +40,15 @@ async function openStoreListing() {
   } catch {
     await Linking.openURL(`https://play.google.com/store/apps/details?id=${PACKAGE}`);
   }
+}
+
+// The way back to the shelf has to finish before the tour measures what's on it
+const REPLAY_DELAY_MS = 450;
+
+/** Back to the shelf, where the tour's stops are, and start it again */
+function replayTour() {
+  router.dismissTo('/');
+  setTimeout(() => useTour.getState().start(), REPLAY_DELAY_MS);
 }
 
 /**
@@ -241,12 +251,22 @@ export function SettingsSections() {
         />
       </SettingsSection>
 
+      <SettingsSection title="Notifications">
+        <SettingsRow
+          icon={<Bell size={19} color={t.foreground} />}
+          label="What to tell me"
+          detail="Ready, reminders, Community, offers"
+          onPress={() => router.push('/notification-settings')}
+        />
+      </SettingsSection>
+
       <SettingsSection title="Appearance">
         <ChoiceChips options={THEMES} value={theme} format={(v) => THEME_LABELS[v]} onChange={setTheme} />
       </SettingsSection>
 
       <SettingsSection title="About">
-        <SettingsRow icon={<Star size={19} color={t.foreground} />} label="Rate ListenUp on Google Play" onPress={() => void openStoreListing()} />
+        <SettingsRow icon={<MapIcon size={19} color={t.foreground} />} label="Take the tour again" onPress={replayTour} />
+        <SettingsRow icon={<Star size={19} color={t.foreground} />} label="Rate voiceCraftee on Google Play" onPress={() => void openStoreListing()} />
         <SettingsRow icon={<FileText size={19} color={t.foreground} />} label="Terms of service" onPress={() => router.push('/legal/terms')} />
         <SettingsRow icon={<Shield size={19} color={t.foreground} />} label="Privacy policy" onPress={() => router.push('/legal/privacy')} />
         {adPrivacy ? (

@@ -1,26 +1,33 @@
 {
   "expo": {
-    "name": "ListenUp",
-    "slug": "listenup",
+    "name": "voiceCraftee: AI Voiceover",
+    "slug": "voicecraftee",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "listenup",
+    "scheme": "voicecraftee",
     "userInterfaceStyle": "automatic",
     "ios": {
       "icon": "./assets/expo.icon",
-      "bundleIdentifier": "dev.ratul.tts"
+      "bundleIdentifier": "com.voicecraftee.app"
     },
     "android": {
-      "package": "dev.ratul.tts",
+      "package": "com.voicecraftee.app",
       "adaptiveIcon": {
-        "backgroundColor": "#EEF0FF",
+        "backgroundColor": "#6A55E0",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "softwareKeyboardLayoutMode": "resize",
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "permissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.MODIFY_AUDIO_SETTINGS",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",
+        "android.permission.POST_NOTIFICATIONS"
+      ]
     },
     "web": {
       "output": "static",
@@ -110,15 +117,15 @@
       [
         "expo-audio",
         {
-          "microphonePermission": "ListenUp uses the microphone to record your voice for cloning.",
+          "microphonePermission": "voiceCraftee uses the microphone to record your voice for cloning.",
           "enableBackgroundPlayback": true
         }
       ],
       [
         "expo-image-picker",
         {
-          "photosPermission": "ListenUp reads text from photos you choose.",
-          "cameraPermission": "ListenUp reads text from pages you photograph."
+          "photosPermission": "voiceCraftee reads text from photos you choose.",
+          "cameraPermission": "voiceCraftee reads text from pages you photograph."
         }
       ],
       "expo-document-picker",
@@ -167,15 +174,30 @@
       [
         "react-native-google-mobile-ads",
         {
-          "androidAppId": "ca-app-pub-3940256099942544~3347511713",
+          "androidAppId": "ca-app-pub-1619285074964343~7488657442",
           "iosAppId": "ca-app-pub-3940256099942544~1458002511",
           "androidSdk": "classic"
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/images/notification-icon.png",
+          "color": "#6a55e0",
+          "defaultChannel": "updates"
         }
       ]
     ],
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
-    }
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "33551bf4-f3a8-4f0b-8e36-8514010680fe"
+      }
+    },
+    "owner": "ratul404"
   }
 }

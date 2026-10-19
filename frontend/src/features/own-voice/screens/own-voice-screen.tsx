@@ -3,7 +3,7 @@ import { File } from 'expo-file-system';
 import { router } from 'expo-router';
 import { Spinner, useToast } from 'heroui-native';
 import { Mic, Pause, Play, RotateCcw, Trash2 } from 'lucide-react-native';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Alert, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -23,9 +23,11 @@ import { getErrorMessage } from '@/lib/api/api-error';
 import { haptics } from '@/lib/haptics';
 import { isRtl, LANGUAGE_NAMES, type Lang } from '@/lib/languages';
 import { useTokens } from '@/lib/use-tokens';
+import { LoadingState } from '@/components/ui/load-error';
+import { SkeletonPanel } from '@/components/ui/skeleton';
 
 import type { OwnVoiceState } from '../api/own-voice.api';
-import { TakeRecorder, type Take } from '../components/take-recorder';
+import { TakeRecorder, type Take, type TakeRecorderHandle } from '../components/take-recorder';
 import { useOwnVoice, useRecordOwnVoice, useRemoveOwnVoice } from '../hooks';
 
 /** The language the phone is set to, when there's a script in it */
@@ -47,13 +49,13 @@ const WHY_NOT: Record<Exclude<OwnVoiceState['blockedBy'], 'plan' | null>, string
 
 /**
  * "Your voice" (Pro): read a short passage and a consent sentence aloud, and
- * ListenUp can read in your voice. One voice per account; it can be recorded
+ * voiceCraftee can read in your voice. One voice per account; it can be recorded
  * again or deleted here.
  */
 export default function OwnVoiceScreen() {
   const insets = useSafeAreaInsets();
-  const t = useTokens();
-  const { data } = useOwnVoice();
+  const ownVoice = useOwnVoice();
+  const { data } = ownVoice;
   const [recording, setRecording] = useState(false);
 
   return (
@@ -61,7 +63,7 @@ export default function OwnVoiceScreen() {
       <ScrollView contentContainerStyle={{ paddingTop: insets.top + 6, paddingBottom: insets.bottom + 40, paddingHorizontal: 20, gap: 20 }} keyboardShouldPersistTaps="handled">
         <ScreenHeader title="Your voice" onBack={recording && data?.voice ? () => setRecording(false) : router.back} />
         {!data ? (
-          <Spinner color={t.accent} />
+          <LoadingState query={ownVoice} placeholder={<SkeletonPanel />} />
         ) : recording || (data.status === 'none' && data.canRecord) ? (
           <RecordFlow state={data} onDone={() => setRecording(false)} />
         ) : data.voice ? (
@@ -84,7 +86,7 @@ function Intro({ state }: { state: OwnVoiceState }) {
       </View>
       <Text variant="h2" className="text-center">Hear it in your own voice</Text>
       <Text variant="lead" className="text-center">
-        Read a short passage aloud once, and ListenUp can read your documents, and make your voiceovers, in your voice.
+        Read a short passage aloud once, and voiceCraftee can read your documents, and make your voiceovers, in your voice.
       </Text>
       {state.blockedBy === 'plan' ? (
         <PrimaryButton label={`See ${state.plan}`} onPress={() => router.push('/plans')} />
@@ -217,15 +219,16 @@ function RecordFlow({ state, onDone }: { state: OwnVoiceState; onDone: () => voi
   const [reading, setReading] = useState<Take | null>(null);
   const [consent, setConsent] = useState<Take | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const recorderRef = useRef<TakeRecorderHandle>(null);
   const script = state.scripts.find((s) => s.language === language) ?? state.scripts[0];
   const agreed = mine && adult && (!state.askState || outside);
   const scriptStyle = { writingDirection: isRtl(language) ? ('rtl' as const) : ('ltr' as const) };
 
-  const make = async () => {
-    if (!reading || !consent) return;
+  const make = async (sentenceTake: Take) => {
+    if (!reading) return;
     setError(null);
     try {
-      const [source, sentence] = await Promise.all([new File(reading.uri).base64(), new File(consent.uri).base64()]);
+      const [source, sentence] = await Promise.all([new File(reading.uri).base64(), new File(sentenceTake.uri).base64()]);
       await record.mutateAsync({
         language,
         source,
@@ -275,6 +278,15 @@ function RecordFlow({ state, onDone }: { state: OwnVoiceState; onDone: () => voi
 
   const consentStep = step === 2;
   const take = consentStep ? consent : reading;
+
+  // Tapped while still recording, it stops the take and goes on; with nothing recorded, the recorder says what to do
+  const next = async () => {
+    const kept = recorderRef.current ? await recorderRef.current.finish() : take;
+    if (!kept) return;
+    if (consentStep) void make(kept);
+    else setStep(2);
+  };
+
   return (
     <>
       <View className="gap-1">
@@ -299,6 +311,7 @@ function RecordFlow({ state, onDone }: { state: OwnVoiceState; onDone: () => voi
           <TakeRecorder
             // A fresh recorder for each step
             key={step}
+            ref={recorderRef}
             take={take}
             onTake={consentStep ? setConsent : setReading}
             minSec={consentStep ? state.consentSec.min : state.readingSec.min}
@@ -306,11 +319,7 @@ function RecordFlow({ state, onDone }: { state: OwnVoiceState; onDone: () => voi
           />
           <InlineAlert message={error} />
           <View className="gap-2.5">
-            {consentStep ? (
-              <PrimaryButton label="Make my voice" isDisabled={!take} onPress={() => void make()} />
-            ) : (
-              <PrimaryButton label="Next" isDisabled={!take} onPress={() => setStep(2)} />
-            )}
+            <PrimaryButton label={consentStep ? 'Make my voice' : 'Next'} onPress={() => void next()} />
             <PrimaryButton
               label="Back"
               variant="secondary"

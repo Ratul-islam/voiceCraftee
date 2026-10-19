@@ -43,7 +43,7 @@ function Body({ picking, setPicking }: { picking: CastMember | null; setPicking:
   const { data } = useVoices();
   const documentId = usePlayerStore((s) => s.documentId);
   const cast = usePlayerStore((s) => s.cast);
-  // Natural voices made on this phone: parts where characters speak come from ListenUp instead
+  // Natural voices made on this phone: parts where characters speak come from voiceCraftee instead
   const onPhone = usePlayerStore((s) => s.source === 'device');
   const [saving, setSaving] = useState<string | null>(null);
   const [confirming, setConfirming] = useState(false);
@@ -128,7 +128,7 @@ function Body({ picking, setPicking }: { picking: CastMember | null; setPicking:
       </Text>
       {onPhone ? (
         <Text variant="caption" className="rounded-2xl bg-accent-soft-bg px-3.5 py-2.5 text-accent-soft-fg">
-          Parts where characters speak are made by ListenUp, not on this phone, so they use Natural minutes.
+          Parts where characters speak are made by voiceCraftee, not on this phone, so they use Natural minutes.
         </Text>
       ) : null}
 

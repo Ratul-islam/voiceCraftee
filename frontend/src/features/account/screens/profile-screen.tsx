@@ -139,7 +139,7 @@ export default function ProfileScreen() {
           <SettingsRow icon={<UserX size={19} color={t.danger} />} label="Close account" destructive onPress={() => setClosing(true)} right={<View />} />
         </SettingsSection>
 
-        <Text variant="caption" className="text-center">ListenUp {Constants.expoConfig?.version ?? ''}</Text>
+        <Text variant="caption" className="text-center">voiceCraftee {Constants.expoConfig?.version ?? ''}</Text>
       </KeyboardAwareScrollView>
 
       <ActionSheet visible={closing} onClose={() => !closeBusy && setClosing(false)} title="Close your account?">

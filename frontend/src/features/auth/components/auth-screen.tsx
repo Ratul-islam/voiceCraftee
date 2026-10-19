@@ -5,7 +5,7 @@ import { View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AppMark } from '@/components/ui/app-mark';
+import { BrandLogo } from '@/components/ui/brand-logo';
 import { CloudBackground } from '@/components/ui/cloud-background';
 import { IconButton } from '@/components/ui/icon-button';
 import { Text } from '@/components/ui/text';
@@ -34,7 +34,7 @@ export function AuthScreen({ title, description, children, footer }: AuthScreenP
           ) : (
             <View />
           )}
-          <AppMark size={32} />
+          <BrandLogo size={32} flat />
         </View>
 
         <KeyboardAwareScrollView

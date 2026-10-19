@@ -28,7 +28,7 @@ const POLL_MS = 400
 const ENCODING_VERSION = 2
 // Shared files nobody plays are kept this long before the daily cleanup removes them
 const ORPHAN_GRACE_MS = 24 * 60 * 60_000
-// Silence between joined clips (a voice note and its "Made with ListenUp")
+// Silence between joined clips (a voice note and its "Made with voiceCraftee")
 const JOIN_GAP_MS = 400
 // How long playback waits for a new clip to be measured before starting without its timing
 const MEASURE_WAIT_MS = 700
@@ -459,7 +459,7 @@ export class TtsService {
   /**
    * Voices a piece of text that isn't a whole chunk (voice notes). It's shared
    * and cached like clips, but kept only until the daily cleanup. Pass no user
-   * for app-made audio (the "Made with ListenUp" ending), which costs no one's minutes.
+   * for app-made audio (the "Made with voiceCraftee" ending), which costs no one's minutes.
    */
   async voiceText(
     userId: string | null,

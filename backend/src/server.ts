@@ -1,4 +1,5 @@
 import './config/network.js'
+import { flushErrorReports } from './lib/crash-reports.js'
 import { buildApp } from './application.js'
 import { env } from './config/env.js'
 
@@ -16,6 +17,6 @@ for (const signal of ['SIGTERM', 'SIGINT'] as const) {
   process.once(signal, () => {
     app.log.info(`${signal}: closing`)
     // Hosts give ~30s after SIGTERM; finish in-flight requests, release DB connections
-    void app.close().then(() => process.exit(0))
+    void app.close().then(flushErrorReports).then(() => process.exit(0))
   })
 }

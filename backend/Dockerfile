@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 #
-# ListenUp backend: one image, two roles.
+# voiceCraftee backend: one image, two roles.
 #   API     node dist/server.js   (default command; on Vercel it's built from Dockerfile.vercel)
 #   Worker  node dist/worker.js   (background jobs; run exactly one always-on copy)
 # Keep the build stages in sync with Dockerfile.vercel.
@@ -18,12 +18,21 @@ RUN pnpm install --frozen-lockfile --prod \
  && cd node_modules/@prisma/client/runtime \
  && rm -f *sqlserver* *cockroachdb* *mysql* *sqlite* query_compiler_small_bg.* *.map
 
-# Compile TypeScript and generate the Prisma client
-FROM base AS build
+# All dependencies (the Prisma CLI and TypeScript are dev ones) and the database schema
+FROM base AS tools
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN pnpm install --frozen-lockfile
 COPY prisma.config.ts tsconfig.json ./
 COPY prisma ./prisma
+
+# Applies database migrations (`docker compose run --rm migrate` in deploy/compose.yml); the runtime
+# image has no Prisma CLI. Without the source, so it only changes with dependencies or migrations.
+# Kept above the runtime stage so a plain `docker build` still ends with the API.
+FROM tools AS migrate
+CMD ["node_modules/.bin/prisma", "migrate", "deploy"]
+
+# Compile TypeScript and generate the Prisma client
+FROM tools AS build
 COPY src ./src
 # prisma.config.ts needs a DATABASE_URL, but generating the client never connects
 RUN DATABASE_URL=postgresql://build:build@localhost:5432/build pnpm run build

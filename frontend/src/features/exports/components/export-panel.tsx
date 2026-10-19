@@ -13,6 +13,7 @@ import { ProgressBar } from '@/components/ui/progress-bar';
 import { ChoiceChips } from '@/components/ui/settings';
 import { Text } from '@/components/ui/text';
 import type { DocumentSummary } from '@/features/library/types';
+import { askOnce } from '@/features/notifications/lib/push';
 import { formatMinutes } from '@/features/player/hooks/use-player';
 import { usePlayerStore } from '@/features/player/store/player.store';
 import { useUsage } from '@/features/voices/hooks/use-voices';
@@ -97,6 +98,8 @@ export function ExportPanel({ document }: { document: DocumentSummary }) {
       client.setQueryData(key, started);
       void client.invalidateQueries({ queryKey: ['usage'] });
       void saveWhenReady({ documentId: document.id, title: document.title, voiceId, subtitles, withText }, started);
+      // It takes a while: a good moment to offer "we'll tell you when it's ready"
+      void askOnce();
     } catch (e) {
       if (e instanceof FolderPickCancelled) return;
       setError(getErrorMessage(e));

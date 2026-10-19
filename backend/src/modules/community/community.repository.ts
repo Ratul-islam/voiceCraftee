@@ -266,6 +266,12 @@ export class CommunityRepository {
       ORDER BY board, place`
   }
 
+  /** Writers with a live entry in a month's contest */
+  async contestEntrants(month: string) {
+    const rows = await this.db.publication.findMany({ where: { contestMonth: month, status: 'LIVE' }, select: { userId: true }, distinct: ['userId'] })
+    return rows.map((r) => r.userId)
+  }
+
   /** Past months with entries whose prizes haven't gone out yet */
   async unsettledMonths(before: string) {
     const [entered, settled] = await Promise.all([

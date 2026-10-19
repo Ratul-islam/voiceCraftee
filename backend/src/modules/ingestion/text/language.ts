@@ -1,6 +1,6 @@
 import { detectAll } from 'tinyld'
 
-/** Languages ListenUp reads, each with voices */
+/** Languages voiceCraftee reads, each with voices */
 export const LANGS = ['en', 'bn', 'hi', 'es', 'pt', 'fr', 'it', 'ja', 'zh', 'ur', 'id'] as const
 export type Lang = (typeof LANGS)[number]
 

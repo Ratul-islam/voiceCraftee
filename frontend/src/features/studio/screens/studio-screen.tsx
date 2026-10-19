@@ -21,6 +21,10 @@ import { usePronunciations } from '@/features/pronunciations/hooks';
 import { useUsage } from '@/features/voices/hooks/use-voices';
 import { initials } from '@/features/voices/voice-catalog';
 import { useTokens } from '@/lib/use-tokens';
+import { useRefreshOnFocus } from '@/lib/use-refresh-on-focus';
+import { LoadError } from '@/components/ui/load-error';
+import { SkeletonRows } from '@/components/ui/skeleton';
+import { lightList } from '@/lib/list-performance';
 
 import { SocialBanner } from '../components/social-banner';
 import { useScripts } from '../hooks/use-scripts';
@@ -39,6 +43,7 @@ export default function StudioScreen() {
   // Voice translation copies the speaker's voice, so it's offered where Google offers that
   const ownVoice = useOwnVoice();
   const usage = useUsage();
+  useRefreshOnFocus();
   const [actionsFor, setActionsFor] = useState<DocumentSummary | null>(null);
   const items = scripts.data?.items ?? [];
   const expressive = usage.data?.expressive;
@@ -118,13 +123,16 @@ export default function StudioScreen() {
     <CloudBackground>
       <FlatList
         data={items}
+        {...lightList}
         keyExtractor={(d) => d.id}
         contentContainerStyle={{ paddingHorizontal: GUTTER, paddingBottom: insets.bottom + (hasPlayer ? 190 : 120), gap: 10 }}
         ListHeaderComponent={header}
         renderItem={({ item }) => <ScriptRow script={item} onMore={setActionsFor} />}
         ListEmptyComponent={
           scripts.isPending ? (
-            <Spinner color={t.accent} className="my-8 self-center" />
+            <SkeletonRows count={4} />
+          ) : scripts.isError ? (
+            <LoadError error={scripts.error} onRetry={() => void scripts.refetch()} retrying={scripts.isFetching} />
           ) : (
             <View className="items-center gap-2 px-6 pt-8">
               <Text className="text-center text-[16px] font-semibold">No scripts yet</Text>

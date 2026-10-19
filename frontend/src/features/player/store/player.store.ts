@@ -14,12 +14,18 @@ export type AudioSource = 'server' | 'device' | 'phone' | 'download';
 /** A one-off message for the listener (shown as a toast), e.g. after switching to the phone voice */
 export interface PlayerNotice {
   message: string;
-  /** Offer the plans page alongside it */
-  showPlans?: boolean;
-  /** Offer a rewarded ad for more Natural minutes instead, when one is ready (Free) */
-  offerAd?: boolean;
-  /** Offer downloading Natural voices to the phone, where they're free */
-  offerOnDevice?: boolean;
+}
+
+/** The voice reading ran out of minutes: playback waits for the listener to choose how to go on */
+export interface MinutesUp {
+  language: Lang;
+  tier: 'natural' | 'expressive';
+  /** The voice that ran out, to name it */
+  voiceId: string;
+  /** The phone's own voice can carry on (its speech engine works) */
+  phoneVoice: boolean;
+  /** Natural voices can be downloaded to this phone, where they're free */
+  offerOnDevice: boolean;
 }
 
 export interface PlayerState {
@@ -28,6 +34,8 @@ export interface PlayerState {
   /** Machine-readable code of `error`, e.g. VOICE_MISSING */
   errorCode: string | null;
   notice: PlayerNotice | null;
+  /** Out of minutes: asks whether to get more or carry on with the phone's voice */
+  minutesUp: MinutesUp | null;
   documentId: string | null;
   document: DocumentSummary | null;
   chunks: ReaderChunk[];
@@ -63,6 +71,7 @@ export const initialPlayerState: PlayerState = {
   error: null,
   errorCode: null,
   notice: null,
+  minutesUp: null,
   documentId: null,
   document: null,
   chunks: [],

@@ -10,7 +10,7 @@ function headers(extra: Record<string, string> = {}) {
   return {
     Authorization: `Bearer ${env.OPENROUTER_API_KEY}`,
     'HTTP-Referer': env.PUBLIC_URL,
-    'X-Title': 'ListenUp',
+    'X-Title': 'voiceCraftee',
     ...extra,
   }
 }

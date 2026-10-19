@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
+import { askOnce } from '@/features/notifications/lib/push';
 import { playbackApi } from '@/features/player/api/playback.api';
 import type { Lang } from '@/lib/languages';
 
@@ -34,7 +35,11 @@ export function useImportFile() {
   const invalidate = useInvalidateDocuments();
   return useMutation({
     mutationFn: ({ file, language }: { file: PickedFile; language?: ImportLanguage }) => documentsApi.upload(file, language),
-    onSuccess: invalidate,
+    onSuccess: () => {
+      // A book or a scan takes a while: a good moment to offer "we'll tell you when it's ready"
+      void askOnce();
+      return invalidate();
+    },
   });
 }
 

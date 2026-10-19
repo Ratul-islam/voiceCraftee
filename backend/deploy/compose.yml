@@ -1,0 +1,102 @@
+# voiceCraftee on one VM: nginx (HTTPS) in front of the API, which also runs the background jobs, and
+# of the landing page; certbot for the certificate; Kokoro for Natural voices when it's turned on.
+# deploy.sh copies this file to the VM as /opt/voicecraftee/compose.yml, next to:
+#   .env          SITE_DOMAIN, API_DOMAIN and COMPOSE_PROFILES (written by deploy.sh)
+#   backend.env   the app's settings (your backend/.env.production)
+#   backend/      the source the API's image is built from
+#   nginx/        nginx's setup (this folder's nginx/)
+#   site/         the landing page, built from the repo's site/ folder
+#   letsencrypt/  the HTTPS certificate and Let's Encrypt account; losing it means asking again
+#   secrets/      vertex-key.json, when VERTEX_KEY=/run/secrets/vertex-key.json
+name: voicecraftee
+
+# Docker keeps container logs forever by default; cap them so they can't fill the disk
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: "5"
+
+services:
+  nginx:
+    image: nginx:1.28-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN:?set SITE_DOMAIN in .env}
+      API_DOMAIN: ${API_DOMAIN:?set API_DOMAIN in .env}
+    volumes:
+      - ./nginx:/etc/nginx/voicecraftee:ro
+      - ./nginx/common.conf:/etc/nginx/conf.d/00-common.conf:ro
+      # Picks the HTTP-only or the HTTPS setup as nginx starts
+      - ./nginx/40-voicecraftee.sh:/docker-entrypoint.d/40-voicecraftee.sh:ro
+      - ./site:/srv/site:ro
+      - ./letsencrypt:/etc/letsencrypt:ro
+      - ./certbot-www:/var/www/certbot:ro
+    depends_on:
+      - api
+    logging: *logging
+
+  # Renews the certificate when it's within 30 days of expiring, checking twice a day; nginx reloads
+  # every 6 hours to use it. deploy.sh asks for the first one (certbot certonly)
+  certbot:
+    image: certbot/certbot:v5.1.0
+    restart: unless-stopped
+    entrypoint: ["/bin/sh", "-c", "trap exit TERM; while :; do certbot renew --quiet; sleep 43200 & wait $${!}; done"]
+    volumes:
+      - ./letsencrypt:/etc/letsencrypt
+      - ./certbot-www:/var/www/certbot
+    logging: *logging
+
+  api:
+    build:
+      context: ./backend
+    image: voicecraftee-backend:latest
+    restart: unless-stopped
+    env_file: backend.env
+    # The same on every deploy, so they live here instead of in backend.env
+    environment:
+      NODE_ENV: production
+      PORT: "8000"
+      # One process answers the app and runs the jobs (imports, exports, AI emotions, the purge).
+      # Never run a second copy with workers on (an old Render service, say) against the same database
+      RUN_WORKERS: "true"
+      PUBLIC_URL: https://${API_DOMAIN}
+      # nginx is the one proxy in front, and it replaces any X-Forwarded-For a client sends
+      TRUST_PROXY_HOPS: "1"
+    volumes:
+      - ./secrets:/run/secrets:ro
+    # Lets the current job finish (up to 25s) after SIGTERM
+    stop_grace_period: 30s
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8000/api/v1/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+      start_interval: 2s
+    logging: *logging
+
+  # Applies database migrations: docker compose run --rm migrate
+  migrate:
+    build:
+      context: ./backend
+      target: migrate
+    image: voicecraftee-migrate:latest
+    env_file: backend.env
+    profiles: [tools]
+    logging: *logging
+
+  # Kokoro-FastAPI, only with COMPOSE_PROFILES=kokoro (deploy.sh sets it when KOKORO_URL=http://kokoro:8880).
+  # Reachable only from the API (no port is published: it has no password). Held to one CPU and 3 GB
+  # so it can't starve the API; requests it can't take in time go to OpenRouter
+  kokoro:
+    image: ghcr.io/remsky/kokoro-fastapi-cpu:v0.9.0
+    restart: unless-stopped
+    profiles: [kokoro]
+    cpus: 1
+    mem_limit: 3g
+    logging: *logging
+

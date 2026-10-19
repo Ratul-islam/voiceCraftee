@@ -1,4 +1,5 @@
 import './config/network.js'
+import { flushErrorReports } from './lib/crash-reports.js'
 import { connectDB, disconnectDB } from './config/db.js'
 import { env, ttsProviderName } from './config/env.js'
 import { queue, startQueue } from './lib/queue.js'
@@ -21,6 +22,7 @@ for (const signal of ['SIGTERM', 'SIGINT'] as const) {
     void queue
       .stop({ graceful: true, timeout: 25_000 })
       .then(disconnectDB)
+      .then(flushErrorReports)
       .then(() => process.exit(0))
   })
 }

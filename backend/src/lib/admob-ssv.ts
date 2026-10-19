@@ -17,6 +17,7 @@ async function verifierKeys(force = false) {
 }
 
 export interface VerifiedReward {
+  /** The app's user id; empty for AdMob's own "Verify URL" test, which sends none */
   userId: string
   transactionId: string
   customData: string | null
@@ -35,14 +36,13 @@ export async function verifyRewardCallback(rawUrl: string): Promise<VerifiedRewa
   const params = new URLSearchParams(query)
   const signature = params.get('signature')
   const keyId = params.get('key_id')
-  const userId = params.get('user_id')
   const transactionId = params.get('transaction_id')
-  if (!signature || !keyId || !userId || !transactionId) return null
+  if (!signature || !keyId || !transactionId) return null
 
   const sig = Buffer.from(signature.replace(/-/g, '+').replace(/_/g, '/'), 'base64')
   let key = (await verifierKeys()).get(keyId)
   // A key we haven't seen may be newly rotated in
   if (!key) key = (await verifierKeys(true)).get(keyId)
   if (!key || !verify('sha256', message, { key, dsaEncoding: 'der' }, sig)) return null
-  return { userId, transactionId, customData: params.get('custom_data') }
+  return { userId: params.get('user_id') ?? '', transactionId, customData: params.get('custom_data') }
 }

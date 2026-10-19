@@ -2,7 +2,7 @@ import { RecordingPresets, requestRecordingPermissionsAsync, setAudioModeAsync, 
 import * as Linking from 'expo-linking';
 import { useToast } from 'heroui-native';
 import { Mic, Pause, Play, RotateCcw, Square } from 'lucide-react-native';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useImperativeHandle, useRef, useState, type Ref } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { Text } from '@/components/ui/text';
@@ -18,6 +18,15 @@ export interface Take {
   seconds: number;
 }
 
+/** Lets the screen's own button ("Next") finish a take */
+export interface TakeRecorderHandle {
+  /**
+   * Stops a recording still going and gives what was kept, or the take
+   * already there. Null when there's nothing to use; the recorder has said why.
+   */
+  finish: () => Promise<Take | null>;
+}
+
 interface TakeRecorderProps {
   take: Take | null;
   onTake: (take: Take | null) => void;
@@ -27,6 +36,7 @@ interface TakeRecorderProps {
   maxSec: number;
   /** Wording for other uses than reading a passage (defaults are for that) */
   labels?: { idle?: string; taken?: string; tooShort?: string };
+  ref?: Ref<TakeRecorderHandle>;
 }
 
 // Speech, in one channel; the server turns it into what the voice is made from
@@ -40,7 +50,7 @@ const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.fl
  * Records one take: tap the microphone, read, tap to stop. Then it can be
  * heard or recorded again. A take shorter than `minSec` isn't kept.
  */
-export function TakeRecorder({ take, onTake, minSec, maxSec, labels }: TakeRecorderProps) {
+export function TakeRecorder({ take, onTake, minSec, maxSec, labels, ref }: TakeRecorderProps) {
   const t = useTokens();
   const { toast } = useToast();
   const recorder = useAudioRecorder(RECORDING);
@@ -48,29 +58,45 @@ export function TakeRecorder({ take, onTake, minSec, maxSec, labels }: TakeRecor
   const player = useAudioPlayer(null);
   const playing = useAudioPlayerStatus(player).playing;
   const [busy, setBusy] = useState(false);
-  const stopping = useRef(false);
+  // The stop under way, so a second tap (or the time limit) waits for it rather than stopping twice
+  const stopping = useRef<Promise<Take | null> | null>(null);
   const seconds = state.durationMillis / 1000;
 
-  const stop = async () => {
-    if (stopping.current) return;
-    stopping.current = true;
-    const length = recorder.currentTime || seconds;
-    try {
-      await recorder.stop();
-      haptics.tap();
-      const uri = recorder.uri;
-      if (!uri) throw new Error('The recording wasn’t saved. Try again.');
-      if (length < minSec) {
-        toast.show({ label: 'That was too short', description: labels?.tooShort ?? `Read all of it: it takes at least ${minSec} seconds.` });
-        onTake(null);
-      } else onTake({ uri, seconds: length });
-    } catch (e) {
-      toast.show({ variant: 'danger', label: getErrorMessage(e) });
-    } finally {
-      stopping.current = false;
-      void setAudioModeAsync(PLAYBACK_AUDIO_MODE).catch(() => {});
-    }
+  const stop = () => {
+    stopping.current ??= (async () => {
+      const length = recorder.currentTime || seconds;
+      try {
+        await recorder.stop();
+        haptics.tap();
+        const uri = recorder.uri;
+        if (!uri) throw new Error('The recording wasn’t saved. Try again.');
+        if (length < minSec) {
+          toast.show({ label: 'That was too short', description: labels?.tooShort ?? `Read all of it: it takes at least ${minSec} seconds.` });
+          onTake(null);
+          return null;
+        }
+        const kept = { uri, seconds: length };
+        onTake(kept);
+        return kept;
+      } catch (e) {
+        toast.show({ variant: 'danger', label: getErrorMessage(e) });
+        return null;
+      } finally {
+        stopping.current = null;
+        void setAudioModeAsync(PLAYBACK_AUDIO_MODE).catch(() => {});
+      }
+    })();
+    return stopping.current;
   };
+
+  useImperativeHandle(ref, () => ({
+    finish: async () => {
+      if (stopping.current) return stopping.current;
+      if (recorder.isRecording) return stop();
+      if (!take) toast.show({ label: 'Record it first', description: labels?.idle ?? 'Tap the microphone, then read it aloud.' });
+      return take;
+    },
+  }));
 
   // Long enough: stop by itself
   useEffect(() => {
@@ -88,7 +114,7 @@ export function TakeRecorder({ take, onTake, minSec, maxSec, labels }: TakeRecor
       const permission = await requestRecordingPermissionsAsync();
       if (!permission.granted) {
         toast.show({
-          label: 'ListenUp needs the microphone to record you',
+          label: 'voiceCraftee needs the microphone to record you',
           ...(permission.canAskAgain ? {} : { actionLabel: 'Open settings', onActionPress: () => void Linking.openSettings() }),
         });
         return;

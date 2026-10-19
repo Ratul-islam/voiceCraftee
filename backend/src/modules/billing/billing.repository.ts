@@ -9,6 +9,10 @@ export class BillingRepository {
     return this.db.user.findMany({ where: { id: { in: ids } }, select: { id: true } })
   }
 
+  findPlan(userId: string) {
+    return this.db.user.findUnique({ where: { id: userId }, select: { plan: true } })
+  }
+
   setCountry(userId: string, billingCountry: string) {
     return this.db.user.update({ where: { id: userId }, data: { billingCountry } })
   }

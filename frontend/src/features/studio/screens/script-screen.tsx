@@ -11,6 +11,8 @@ import { GlassCard } from '@/components/ui/glass-card';
 import { IconButton } from '@/components/ui/icon-button';
 import { ScreenHeader } from '@/components/ui/settings';
 import { Text } from '@/components/ui/text';
+import { LoadError } from '@/components/ui/load-error';
+import { SkeletonRows } from '@/components/ui/skeleton';
 import { ExportSheet } from '@/features/exports/components/export-panel';
 import { documentsApi } from '@/features/library/api/documents.api';
 import { DocumentActions } from '@/features/library/components/document-actions';
@@ -205,6 +207,8 @@ export default function ScriptScreen() {
           <View className="flex-1 items-center justify-center gap-3 pb-24">
             {doc.data?.status === 'FAILED' ? (
               <Text className="text-center text-[15px] text-danger">{doc.data.error ?? 'Couldn’t read this script.'}</Text>
+            ) : !doc.data && doc.isError ? (
+              <LoadError error={doc.error} onRetry={() => void doc.refetch()} retrying={doc.isFetching} />
             ) : (
               <>
                 <Spinner color={t.accent} />
@@ -225,7 +229,13 @@ export default function ScriptScreen() {
         keyExtractor={(c) => String(c.index)}
         contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: insets.bottom + 120, gap: 8 }}
         ListHeaderComponent={header}
-        ListEmptyComponent={script.isPending ? <Spinner color={t.accent} className="my-8 self-center" /> : null}
+        ListEmptyComponent={
+          script.isError ? (
+            <LoadError error={script.error} onRetry={() => void script.refetch()} retrying={script.isFetching} />
+          ) : script.isPending ? (
+            <SkeletonRows count={6} cover={0} />
+          ) : null
+        }
         onScrollToIndexFailed={({ index }) => setTimeout(() => list.current?.scrollToIndex({ index, animated: true }), 250)}
         renderItem={({ item }) => (
           <Track

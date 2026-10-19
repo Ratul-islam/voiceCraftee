@@ -1,4 +1,4 @@
-# ListenUp — Android app
+# voiceCraftee — Android app
 
 Expo (SDK 57) + Expo Router, styled with [Uniwind](https://docs.uniwind.dev) (Tailwind v4) and [HeroUI Native](https://heroui.com/docs/native). Talks to the Fastify API in `../backend`.
 
@@ -15,7 +15,7 @@ cp .env.example .env   # then fill it in
 | `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` | The **Web** OAuth client ID (same as the backend's `GOOGLE_CLIENT_ID`). Empty hides Google sign-in. |
 | `EXPO_PUBLIC_REVENUECAT_GOOGLE_KEY` | RevenueCat's public Google Play API key. Empty keeps plans as "Available soon". |
 
-Google sign-in also needs an **Android** OAuth client in the same Google Cloud project, registered with package `dev.ratul.tts` and your debug keystore's SHA-1 (`cd android && ./gradlew signingReport`). The app never uses that ID directly, but Google rejects sign-in without it.
+Google sign-in also needs an **Android** OAuth client in the same Google Cloud project, registered with package `com.voicecraftee.app` and your debug keystore's SHA-1 (`cd android && ./gradlew signingReport`). The app never uses that ID directly, but Google rejects sign-in without it.
 
 ## Run
 
@@ -45,7 +45,7 @@ src/
     voices/                  voice list, previews, preferences
   components/ui/             design-system primitives (cloud background, glass card, pills, buttons…)
   lib/                       api client, query client, secure storage, haptics, theme tokens
-  global.css                 ListenUp theme tokens (light/dark) and HeroUI overrides
+  global.css                 voiceCraftee theme tokens (light/dark) and HeroUI overrides
 ```
 
 ## Playback model
@@ -64,4 +64,4 @@ src/
 
 ## Design
 
-Built from the PNGs in `../design` (ListenUp "Cloudspun" onboarding, "Soundshelf" library, audio player): lavender cloud gradients, white glass cards, an indigo primary and a violet→pink voice accent in the player. Type is Plus Jakarta Sans with JetBrains Mono for times, both embedded natively via the `expo-font` plugin so real weights render on Android. Light and dark follow the system.
+Built from the PNGs in `../design` (voiceCraftee "Cloudspun" onboarding, "Soundshelf" library, audio player): lavender cloud gradients, white glass cards, an indigo primary and a violet→pink voice accent in the player. Type is Plus Jakarta Sans with JetBrains Mono for times, both embedded natively via the `expo-font` plugin so real weights render on Android. Light and dark follow the system.

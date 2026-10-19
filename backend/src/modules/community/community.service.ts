@@ -39,7 +39,7 @@ const PART_RETRY_MS = 5_000
 
 // Pen names: letters and digits in any script, with spaces, dots, apostrophes, dashes and underscores between
 const PEN_NAME = /^[\p{L}\p{M}\p{N}][\p{L}\p{M}\p{N} .'’_-]*$/u
-const RESERVED_NAMES = ['listenup', 'admin', 'moderator', 'official', 'support']
+const RESERVED_NAMES = ['voicecraftee', 'listenup', 'admin', 'moderator', 'official', 'support']
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 const cleanName = (name: string) => name.normalize('NFKC').replace(/\s+/g, ' ').trim()
@@ -164,7 +164,7 @@ export class CommunityService {
   }
 
   async assertAdmin(userId: string) {
-    if (!(await this.isAdmin(userId))) throw new AppError('Only the ListenUp team can do that', 403, 'FORBIDDEN')
+    if (!(await this.isAdmin(userId))) throw new AppError('Only the voiceCraftee team can do that', 403, 'FORBIDDEN')
   }
 
   async profile(userId: string) {
@@ -182,7 +182,7 @@ export class CommunityService {
     const name = cleanName(raw)
     if (!PEN_NAME.test(name)) throw new AppError('Use letters and numbers in your pen name (spaces, dots and dashes are fine too).', 400, 'INVALID_PEN_NAME')
     if (RESERVED_NAMES.some((r) => penNameKey(name).replace(/[^\p{L}]/gu, '').includes(r))) {
-      throw new AppError('That pen name could be mistaken for the ListenUp team. Try another.', 400, 'INVALID_PEN_NAME')
+      throw new AppError('That pen name could be mistaken for the voiceCraftee team. Try another.', 400, 'INVALID_PEN_NAME')
     }
     if (!(await this.communityRepository.setPenName(userId, name, penNameKey(name)))) {
       throw new AppError('Another writer already has that pen name. Try another.', 409, 'PEN_NAME_TAKEN')
@@ -394,7 +394,7 @@ export class CommunityService {
     return key
   }
 
-  /** A line or paragraph, voiced now like a voice note (without the "Made with ListenUp" ending) */
+  /** A line or paragraph, voiced now like a voice note (without the "Made with voiceCraftee" ending) */
   private async publishClip(userId: string, body: ClipBody) {
     const doc = await this.ownedDocument(userId, body.documentId)
     const blocked = cantPublish(doc, 'clip')
@@ -524,7 +524,7 @@ export class CommunityService {
     return { url: await storage.signedUrl(blob.storageKey, SIGNED_URL_TTL_SECONDS), durationMs: blob.durationMs, mimeType: blob.mimeType }
   }
 
-  // --- The ListenUp team
+  // --- The voiceCraftee team
 
   async reviewQueue(adminId: string) {
     await this.assertAdmin(adminId)

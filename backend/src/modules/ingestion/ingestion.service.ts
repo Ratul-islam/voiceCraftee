@@ -5,6 +5,7 @@ import { storage } from '../../lib/storage/storage.js'
 import { AppError } from '../../utils/AppError.js'
 import { catalogText, isCatalogKey } from '../catalog/catalog.service.js'
 import type { DocumentsRepository } from '../documents/documents.repository.js'
+import { notifications } from '../notifications/notifications.factory.js'
 import type { UsageService } from '../usage/usage.service.js'
 import { extractArchive } from './extractors/archive.js'
 import { ocrImage, ocrPdf } from './extractors/ocr.extractor.js'
@@ -20,6 +21,11 @@ import { makeExcerpt, normalizeParagraphs } from './text/normalize.js'
 // Errors worth retrying (provider hiccups, network) vs. problems with the file itself
 const isTransient = (e: unknown) =>
   e instanceof AppError ? ['PROVIDER_ERROR', 'PROVIDER_NOT_CONFIGURED'].includes(e.code ?? '') && e.statusCode >= 500 : !(e instanceof Error && /invalid|corrupt|password|encrypted/i.test(e.message))
+
+// Quick imports are seen finishing in the app; past this, the listener has often left it (books, scans, translations)
+const NOTIFY_AFTER_MS = 45_000
+// Daily digests are made while the listener waits for them
+const tookLong = (doc: Document) => !doc.digestDay && Date.now() - doc.createdAt.getTime() > NOTIFY_AFTER_MS
 
 /** Turns an imported source (file, link or pasted text) into speech-ready chunks */
 export class IngestionService {
@@ -91,11 +97,12 @@ export class IngestionService {
 
       const chunks = chunkParagraphs(paragraphs, documentScripts(paragraphs, doc.languageHint))
       const charCount = chunks.reduce((n, c) => n + c.text.length, 0)
+      const title = chooseTitle(doc, extracted.title, paragraphs[0])
 
       await this.documentsRepository.replaceChunks(doc.id, chunks, {
         status: 'READY',
         error: null,
-        title: chooseTitle(doc, extracted.title, paragraphs[0]),
+        title,
         author: extracted.author ?? doc.author,
         language: documentLanguage(chunks),
         excerpt: makeExcerpt(paragraphs),
@@ -104,16 +111,34 @@ export class IngestionService {
         estimatedDurationSec: Math.round(chunks.reduce((s, c) => s + c.estimatedDurationSec, 0)),
         usedOcr,
       }, partDelivery(readStudio(doc.studio)))
+      if (tookLong(doc)) {
+        await notifications.notifyQuietly(doc.userId, {
+          kind: 'updates',
+          topic: 'document-ready',
+          title: doc.isScript ? 'Your script is ready' : 'Ready to listen',
+          body: `“${title}” is ready.`,
+          url: doc.isScript ? `/script/${doc.id}` : `/listen?doc=${doc.id}`,
+          dedupeKey: `document-ready:${doc.id}`,
+        })
+      }
     } catch (e) {
       if (!finalAttempt && isTransient(e)) {
         await this.documentsRepository.update(doc.id, { status: 'PENDING' })
         throw e
       }
       console.error(`[ingestion] ${doc.id} failed`, e)
-      await this.documentsRepository.update(doc.id, {
-        status: 'FAILED',
-        error: e instanceof AppError ? e.message : "We couldn't read this file. Check it opens on your phone and try again.",
-      })
+      const error = e instanceof AppError ? e.message : "We couldn't read this file. Check it opens on your phone and try again."
+      await this.documentsRepository.update(doc.id, { status: 'FAILED', error })
+      if (tookLong(doc)) {
+        await notifications.notifyQuietly(doc.userId, {
+          kind: 'updates',
+          topic: 'document-failed',
+          title: `Couldn’t open “${doc.title}”`,
+          body: error,
+          url: doc.isScript ? '/studio' : '/',
+          dedupeKey: `document-failed:${doc.id}`,
+        })
+      }
     }
   }
 }

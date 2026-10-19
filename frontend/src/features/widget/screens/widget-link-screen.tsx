@@ -12,7 +12,7 @@ import { getErrorMessage } from '@/lib/api/api-error';
 import { useTokens } from '@/lib/use-tokens';
 
 /**
- * Where the home-screen widget's taps land: `listenup://listen?doc=<id>` opens
+ * Where the home-screen widget's taps land: `voicecraftee://listen?doc=<id>` opens
  * that item in the player (`&play=1` starts it), and `?digest=1` makes or finds
  * today's digest and plays it. The shelf stays underneath, so Back works.
  */

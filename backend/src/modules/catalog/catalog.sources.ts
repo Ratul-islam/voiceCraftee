@@ -3,7 +3,7 @@ import { AppError } from '../../utils/AppError.js'
 import { htmlToParagraphs } from '../ingestion/extractors/html.js'
 import type { CatalogSource } from './catalog.data.js'
 
-const USER_AGENT = 'ListenUp/1.0 (free classics catalog; fetches each title once)'
+const USER_AGENT = 'voiceCraftee/1.0 (free classics catalog; fetches each title once)'
 const FETCH_TIMEOUT_MS = 30_000
 // Between Wikisource pages of one book, to be gentle with a volunteer-run site
 const PAGE_GAP_MS = 150

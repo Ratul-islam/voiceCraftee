@@ -19,7 +19,7 @@ import { useContest, useReview, useReviewQueue, useSetTheme } from '../hooks';
 import { monthName } from '../lib/format';
 
 /**
- * For the ListenUp team: this month's contest theme, and pieces to look at
+ * For the voiceCraftee team: this month's contest theme, and pieces to look at
  * (hidden after reports, or turned down by the AI check). Restore puts one in
  * Explore; Remove takes it off everyone's shelf and tells the writer.
  */

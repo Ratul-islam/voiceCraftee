@@ -158,7 +158,7 @@ function Settings({ document, onDone }: { document: DocumentSummary; onDone: () 
         <ChoiceChips options={PITCHES} value={pitch} format={(v) => (v > 0 ? `+${v}` : String(v))} onChange={setPitch} />
       </Section>
 
-      <Text variant="caption" className="px-1">Speed and pitch apply to every voice ListenUp makes, not to phone voices. Parts you’ve locked keep their sound.</Text>
+      <Text variant="caption" className="px-1">Speed and pitch apply to every voice voiceCraftee makes, not to phone voices. Parts you’ve locked keep their sound.</Text>
       <InlineAlert message={update.error ? getErrorMessage(update.error) : null} />
       <PrimaryButton label="Save" isLoading={update.isPending} onPress={save} />
     </View>

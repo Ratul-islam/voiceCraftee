@@ -8,11 +8,15 @@ import { CloudBackground } from '@/components/ui/cloud-background';
 import { IconButton } from '@/components/ui/icon-button';
 import { ScreenHeader } from '@/components/ui/settings';
 import { Text } from '@/components/ui/text';
+import { LoadError } from '@/components/ui/load-error';
+import { SkeletonRows } from '@/components/ui/skeleton';
 import { DocumentActions } from '@/features/library/components/document-actions';
 import { DocumentRow } from '@/features/library/components/document-row';
 import { useDocuments } from '@/features/library/hooks/use-documents';
 import type { DocumentSummary } from '@/features/library/types';
 import { useTokens } from '@/lib/use-tokens';
+import { useRefreshOnFocus } from '@/lib/use-refresh-on-focus';
+import { lightList } from '@/lib/list-performance';
 
 import { FolderActions } from '../components/folder-actions';
 import { useFolder } from '../hooks/use-folders';
@@ -23,15 +27,17 @@ export default function FolderScreen() {
   const t = useTokens();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { data: folder } = useFolder(id);
-  const { data, isLoading, isFetching, refetch } = useDocuments({ category: 'all', sort: 'recent', folder: id });
+  const { data, isLoading, isFetching, refetch, error } = useDocuments({ category: 'all', sort: 'recent', folder: id });
   const [actionsFor, setActionsFor] = useState<DocumentSummary | null>(null);
   const [folderMenu, setFolderMenu] = useState(false);
   const items = data?.items ?? [];
+  useRefreshOnFocus();
 
   return (
     <CloudBackground>
       <FlatList
         data={items}
+        {...lightList}
         keyExtractor={(d) => d.id}
         renderItem={({ item }) => (
           <View className="px-3">
@@ -53,7 +59,11 @@ export default function FolderScreen() {
           </View>
         }
         ListEmptyComponent={
-          isLoading ? null : (
+          isLoading ? (
+            <SkeletonRows className="px-3" />
+          ) : error && !data ? (
+            <LoadError error={error} onRetry={() => void refetch()} retrying={isFetching} />
+          ) : (
             <View className="items-center gap-1 px-10 py-16">
               <Text variant="title" className="text-center">This folder is empty</Text>
               <Text variant="caption" className="text-center">On your shelf, tap ⋯ next to an item and choose Move to folder.</Text>

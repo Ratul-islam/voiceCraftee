@@ -16,6 +16,9 @@ import { audioEngine } from '@/features/player/engine/audio-engine';
 import { usePlayerStore } from '@/features/player/store/player.store';
 import { formatClock } from '@/features/studio/lib/time';
 import { useTokens } from '@/lib/use-tokens';
+import { LoadError } from '@/components/ui/load-error';
+import { SkeletonRows } from '@/components/ui/skeleton';
+import { lightList } from '@/lib/list-performance';
 
 import { exportsApi, type ExportItem } from '../api/exports.api';
 import { ExportSheet } from '../components/export-panel';
@@ -27,7 +30,6 @@ const RUNNING_REFRESH_MS = 4000;
 /** "Your exports": every MP3 the listener has made, to play again, save or make anew */
 export default function ExportsScreen() {
   const insets = useSafeAreaInsets();
-  const t = useTokens();
   const list = useQuery({
     queryKey: EXPORTS_KEY,
     queryFn: exportsApi.list,
@@ -42,6 +44,7 @@ export default function ExportsScreen() {
     <CloudBackground>
       <FlatList
         data={items}
+        {...lightList}
         keyExtractor={(e) => e.documentId}
         contentContainerStyle={{ paddingTop: insets.top + 6, paddingBottom: insets.bottom + 40, paddingHorizontal: 20, gap: 10 }}
         ListHeaderComponent={
@@ -63,7 +66,9 @@ export default function ExportsScreen() {
         )}
         ListEmptyComponent={
           list.isPending ? (
-            <Spinner color={t.accent} className="my-8 self-center" />
+            <SkeletonRows className="px-1" />
+          ) : list.isError ? (
+            <LoadError error={list.error} onRetry={() => void list.refetch()} retrying={list.isFetching} />
           ) : (
             <View className="items-center gap-2 px-6 pt-8">
               <Text className="text-center text-[16px] font-semibold">No exports yet</Text>

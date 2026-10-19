@@ -1,7 +1,7 @@
 import { useMutation } from '@tanstack/react-query';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Spinner, useToast } from 'heroui-native';
+import { useToast } from 'heroui-native';
 import { Captions, ChevronRight, Gauge, Hash, Timer } from 'lucide-react-native';
 import { useState, type ReactNode } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
@@ -20,6 +20,8 @@ import { getErrorMessage } from '@/lib/api/api-error';
 import { haptics } from '@/lib/haptics';
 import { usePressScale } from '@/lib/use-press-scale';
 import { useTokens } from '@/lib/use-tokens';
+import { LoadingState } from '@/components/ui/load-error';
+import { SkeletonPanel } from '@/components/ui/skeleton';
 
 import { studioApi, type FormatId, type PageId, type PlatformId, type StudioCatalog } from '../api/studio.api';
 import { PostSheet } from '../components/post-sheet';
@@ -53,8 +55,9 @@ export default function SocialScreen() {
   if (!c || !page) {
     return (
       <CloudBackground>
-        <View className="flex-1 items-center justify-center">
-          <Spinner color={t.accent} />
+        <View className="gap-5 px-5" style={{ paddingTop: insets.top + 6 }}>
+          <ScreenHeader title="Social videos" onBack={router.back} />
+          <LoadingState query={catalog} placeholder={<SkeletonPanel />} />
         </View>
       </CloudBackground>
     );
