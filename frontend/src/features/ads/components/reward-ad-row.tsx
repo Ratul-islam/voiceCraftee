@@ -10,7 +10,7 @@ import { AD_UNITS, useAdsSdk } from '../lib/ads-sdk';
 export function RewardAdRow() {
   const t = useTokens();
   const status = useAdsStatus().data;
-  const { ready, canRequestAds, rewardReady, showReward } = useAdsSdk();
+  const { ready, canRequestAds, rewardReady, rewardMissing, showReward, retryReward } = useAdsSdk();
   if (!status?.showAds || !ready || !canRequestAds || !AD_UNITS.rewarded) return null;
 
   const { minutes, leftToday, perDay } = status.reward;
@@ -21,8 +21,8 @@ export function RewardAdRow() {
     <SettingsRow
       icon={<PlayCircle size={19} color={t.foreground} />}
       label={`Watch an ad for ${minutes} more minutes`}
-      detail={rewardReady ? `Natural voices · ${leftToday} left today` : 'Getting an ad ready…'}
-      onPress={rewardReady && showReward ? showReward : undefined}
+      detail={rewardReady ? `Natural voices · ${leftToday} left today` : rewardMissing ? 'No ad to show right now · Tap to try again' : 'Getting an ad ready…'}
+      onPress={rewardReady && showReward ? showReward : rewardMissing && retryReward ? retryReward : undefined}
     />
   );
 }

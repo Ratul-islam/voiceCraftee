@@ -1,6 +1,6 @@
 # Dependencies
 node_modules/
-
+temp-ads.txt
 # Secrets and local settings (the .env.example files are committed)
 .env
 .env.*
@@ -86,5 +86,8 @@ RELEASE.md
 ROADMAP.md
 backend/BILLING.md
 backend/DEPLOY.md
+research.md
+research_notes/
+reports/
 # Landing page build (site/build.mjs)
 site/dist/

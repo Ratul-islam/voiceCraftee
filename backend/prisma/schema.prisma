@@ -75,6 +75,7 @@ model User {
   publications       Publication[]
   publicationVotes   PublicationVote[]
   publicationReports PublicationReport[]
+  problemReports     ProblemReport[]
   blocks             UserBlock[]          @relation("Blocker")
   blockedBy          UserBlock[]          @relation("Blocked")
   contestWins        ContestWin[]
@@ -253,6 +254,7 @@ model Document {
   offline        OfflineDownload?
   studyAids      StudyAid[]
   speakerVoice   SpeakerVoice?
+  problemReports ProblemReport[]
 
   @@unique([userId, digestDay])
   @@index([userId, isScript, createdAt])
@@ -769,6 +771,30 @@ model PublicationReport {
 
   @@id([publicationId, userId])
   @@map("publication_reports")
+}
+
+// A listener telling the team that something the AI made is offensive or wrong
+model ProblemReport {
+  id         String    @id @default(uuid())
+  userId     String
+  // The line it's about, when reported from the player; kept if the document is deleted
+  documentId String?
+  chunkIndex Int?
+  voiceId    String?
+  text       String?
+  // offensive | sexual | dangerous | wrong | other
+  reason     String
+  note       String?
+  resolvedAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  document Document? @relation(fields: [documentId], references: [id], onDelete: SetNull)
+
+  @@index([resolvedAt, createdAt])
+  @@index([userId])
+  @@index([documentId])
+  @@map("problem_reports")
 }
 
 // A writer someone doesn't want to see in Explore any more

@@ -2,8 +2,9 @@ import Constants from 'expo-constants';
 import * as Linking from 'expo-linking';
 import { router } from 'expo-router';
 import { Switch, useToast } from 'heroui-native';
-import { Bell, ChevronRight, FileAudio, FileText, Gift, Languages, Leaf, Map as MapIcon, Mic, Podcast, Shield, ShieldCheck, Star } from 'lucide-react-native';
-import { Alert, Pressable, View } from 'react-native';
+import { Bell, ChevronRight, FileAudio, FileText, Flag, Gift, Languages, Leaf, LifeBuoy, Map as MapIcon, Mic, Podcast, Shield, ShieldCheck, Star } from 'lucide-react-native';
+import { useState } from 'react';
+import { Alert, Platform, Pressable, View } from 'react-native';
 
 import { GlassCard } from '@/components/ui/glass-card';
 import { ProgressBar } from '@/components/ui/progress-bar';
@@ -12,9 +13,11 @@ import { Text } from '@/components/ui/text';
 import { formatResetDate, formatTimeLeft } from '@/features/account/lib/allowance';
 import { RewardAdRow } from '@/features/ads/components/reward-ad-row';
 import { showAdPrivacyOptions, useAdsSdk } from '@/features/ads/lib/ads-sdk';
+import { SUPPORT_EMAIL } from '@/features/legal/content';
 import { useListeningStats } from '@/features/library/hooks/use-documents';
 import { offlineFiles, useOfflineStore } from '@/features/offline/offline-files';
 import { megabytes } from '@/features/offline/offline-panel';
+import { ReportProblemSheet } from '@/features/problem-reports/components/report-problem-sheet';
 import { useTour } from '@/features/tour/tour.store';
 import { offersOwnVoice, useOwnVoice } from '@/features/own-voice/hooks';
 import { isOnDeviceActive, onDeviceVoice, useOnDeviceStore } from '@/features/on-device/on-device-voice';
@@ -68,9 +71,17 @@ export function SettingsSections() {
   const ownVoice = useOwnVoice().data;
   const onDeviceActive = isOnDeviceActive(onDevice);
   const prefs = data?.preferences;
+  const [reporting, setReporting] = useState(false);
 
   const save = (body: Parameters<typeof update.mutate>[0]) =>
     update.mutate(body, { onError: (e) => toast.show({ variant: 'danger', label: getErrorMessage(e) }) });
+
+  /** An email to support, with the app and Android versions filled in; a phone may have no email app */
+  const askForHelp = () => {
+    const about = `voiceCraftee ${Constants.expoConfig?.version ?? ''}, Android ${Platform.Version}`;
+    const url = `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent('voiceCraftee help')}&body=${encodeURIComponent(`\n\n${about}`)}`;
+    Linking.openURL(url).catch(() => toast.show({ label: 'No email app found', description: `Write to us at ${SUPPORT_EMAIL}` }));
+  };
 
   // One tile per language: who reads it; opens the Voices page on that language
   const voiceTile = (lang: Lang) => {
@@ -266,6 +277,8 @@ export function SettingsSections() {
 
       <SettingsSection title="About">
         <SettingsRow icon={<MapIcon size={19} color={t.foreground} />} label="Take the tour again" onPress={replayTour} />
+        <SettingsRow icon={<LifeBuoy size={19} color={t.foreground} />} label="Help and feedback" detail="Write to us" onPress={askForHelp} />
+        <SettingsRow icon={<Flag size={19} color={t.foreground} />} label="Report a problem" detail="Offensive or wrong AI results" onPress={() => setReporting(true)} />
         <SettingsRow icon={<Star size={19} color={t.foreground} />} label="Rate voiceCraftee on Google Play" onPress={() => void openStoreListing()} />
         <SettingsRow icon={<FileText size={19} color={t.foreground} />} label="Terms of service" onPress={() => router.push('/legal/terms')} />
         <SettingsRow icon={<Shield size={19} color={t.foreground} />} label="Privacy policy" onPress={() => router.push('/legal/privacy')} />
@@ -277,6 +290,8 @@ export function SettingsSections() {
           />
         ) : null}
       </SettingsSection>
+
+      <ReportProblemSheet target={reporting ? {} : null} onClose={() => setReporting(false)} />
     </>
   );
 }

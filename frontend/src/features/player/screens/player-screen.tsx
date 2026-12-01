@@ -22,6 +22,8 @@ import { useAutoExpression } from '@/features/expression/hooks/use-auto-expressi
 import { ExportSheet } from '@/features/exports/components/export-panel';
 import { getErrorMessage } from '@/lib/api/api-error';
 import { haptics } from '@/lib/haptics';
+import type { ProblemTarget } from '@/features/problem-reports/api';
+import { ReportProblemSheet } from '@/features/problem-reports/components/report-problem-sheet';
 import { useTokens } from '@/lib/use-tokens';
 import { phoneVoice } from '@/modules/phone-voice';
 
@@ -61,6 +63,7 @@ export default function PlayerScreen() {
   const [editing, setEditing] = useState<ExpressionTarget | null>(null);
   const [describing, setDescribing] = useState<DescribeTarget | null>(null);
   const [lineMenu, setLineMenu] = useState<LineRef | null>(null);
+  const [reporting, setReporting] = useState<ProblemTarget | null>(null);
   const [directing, setDirecting] = useState(false);
   const [removing, setRemoving] = useState(false);
   const [exporting, setExporting] = useState(false);
@@ -325,7 +328,8 @@ export default function PlayerScreen() {
 
       <ExpressionSheet target={editing} onClose={closeEditor} onDescribe={describe} />
       <DescribeSheet target={describing} onClose={closeDescribe} />
-      <LineMoreSheet line={lineMenu} onClose={() => setLineMenu(null)} onDescribe={describe} />
+      <LineMoreSheet line={lineMenu} onClose={() => setLineMenu(null)} onDescribe={describe} onReport={setReporting} />
+      <ReportProblemSheet target={reporting} onClose={() => setReporting(null)} />
       <ExpressiveSheet visible={directing} onClose={() => setDirecting(false)} />
       <CastSheet visible={casting} onClose={() => setCasting(false)} />
       <ExportSheet document={exporting ? document : null} onClose={() => setExporting(false)} />

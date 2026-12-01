@@ -5,6 +5,7 @@ import { useRewardedAd } from 'react-native-google-mobile-ads';
 
 import { useAuthStore } from '@/features/auth/store/auth.store';
 import { getErrorMessage } from '@/lib/api/api-error';
+import { reportError } from '@/lib/crash-reports';
 import { haptics } from '@/lib/haptics';
 
 import { adsKey, useAdsStatus, useClaimReward } from '../hooks';
@@ -12,6 +13,10 @@ import { AD_UNITS, useAdsSdk } from '../lib/ads-sdk';
 
 // AdMob's server callback usually arrives within a few seconds of the reward
 const SERVER_REWARD_DELAY_MS = 4000;
+// AdMob often has no ad to give (a new account, a quiet hour); asking again too often hurts the account
+const RETRY_DELAYS_MS = [30_000, 60_000, 2 * 60_000, 5 * 60_000];
+
+let reportedFailure = false;
 
 /** Keeps one rewarded ad loaded and grants its minutes; only loaded in builds that have the ads SDK */
 export default function RewardedAdLoader() {
@@ -31,10 +36,32 @@ export default function RewardedAdLoader() {
   });
 
   const loaded = enabled && ad.status === 'loaded';
+  const missing = enabled && (ad.status === 'no-fill' || ad.status === 'error');
   const show = ad.show;
+  const retry = ad.retry;
+  const tries = useRef(0);
   useEffect(() => {
-    useAdsSdk.setState({ rewardReady: loaded, showReward: loaded ? () => show() : null });
-  }, [loaded, show]);
+    const retryNow = () => {
+      tries.current = 0;
+      retry();
+    };
+    useAdsSdk.setState({ rewardReady: loaded, rewardMissing: missing, showReward: loaded ? () => show() : null, retryReward: missing ? retryNow : null });
+  }, [loaded, missing, show, retry]);
+
+  // The library never asks again after a failed load, so ask again after a pause that grows each time
+  useEffect(() => {
+    if (ad.status === 'loaded') tries.current = 0;
+    if (!missing) return;
+    if (ad.status === 'error' && !reportedFailure) {
+      // A real failure (not just no ad to give) is worth seeing in crash reports, once per launch
+      reportedFailure = true;
+      reportError(ad.error);
+    }
+    const delay = RETRY_DELAYS_MS[Math.min(tries.current, RETRY_DELAYS_MS.length - 1)];
+    tries.current += 1;
+    const timer = setTimeout(retry, delay);
+    return () => clearTimeout(timer);
+  }, [missing, ad.status, ad.error, retry]);
 
   const granted = useRef(false);
   useEffect(() => {

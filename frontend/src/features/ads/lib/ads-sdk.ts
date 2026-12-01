@@ -30,8 +30,12 @@ interface AdsSdkState {
   privacyOptionsRequired: boolean;
   /** A rewarded ad is loaded and can be shown now */
   rewardReady: boolean;
+  /** AdMob had no rewarded ad to give (or the request failed); it's asked again later */
+  rewardMissing: boolean;
   /** Shows the loaded rewarded ad; set by the rewarded-ad host */
   showReward: (() => void) | null;
+  /** Asks AdMob again now, after a missing ad; set by the rewarded-ad host */
+  retryReward: (() => void) | null;
 }
 
 export const useAdsSdk = create<AdsSdkState>(() => ({
@@ -39,7 +43,9 @@ export const useAdsSdk = create<AdsSdkState>(() => ({
   canRequestAds: false,
   privacyOptionsRequired: false,
   rewardReady: false,
+  rewardMissing: false,
   showReward: null,
+  retryReward: null,
 }));
 
 let starting: Promise<void> | null = null;

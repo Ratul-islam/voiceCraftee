@@ -11,6 +11,8 @@ import { PrimaryButton } from '@/components/ui/primary-button';
 import { ScreenHeader } from '@/components/ui/settings';
 import { Text } from '@/components/ui/text';
 import { BookCover } from '@/features/explore/components/book-cover';
+import { PROBLEM_REASONS, type ProblemReportItem } from '@/features/problem-reports/api';
+import { useOpenProblemReports, useResolveProblemReport } from '@/features/problem-reports/hooks';
 import { getErrorMessage } from '@/lib/api/api-error';
 import { useTokens } from '@/lib/use-tokens';
 
@@ -21,12 +23,14 @@ import { monthName } from '../lib/format';
 /**
  * For the voiceCraftee team: this month's contest theme, and pieces to look at
  * (hidden after reports, or turned down by the AI check). Restore puts one in
- * Explore; Remove takes it off everyone's shelf and tells the writer.
+ * Explore; Remove takes it off everyone's shelf and tells the writer. Below
+ * them, what listeners reported about the AI's own output.
  */
 export default function ReviewScreen() {
   const insets = useSafeAreaInsets();
   const t = useTokens();
   const queue = useReviewQueue();
+  const problems = useOpenProblemReports();
 
   return (
     <CloudBackground>
@@ -42,6 +46,16 @@ export default function ReviewScreen() {
           <Text variant="caption" className="px-1">Nothing waiting. Reported pieces, and ones the AI check turned down in the last 30 days, show here.</Text>
         ) : (
           queue.data.map((item) => <ReviewCard key={item.id} item={item} />)
+        )}
+        <Text variant="label" className="px-1 text-muted">Problems reported with the AI</Text>
+        {problems.isPending ? (
+          <Spinner color={t.accent} className="my-6 self-center" />
+        ) : problems.isError ? (
+          <InlineAlert message={getErrorMessage(problems.error)} />
+        ) : !problems.data.length ? (
+          <Text variant="caption" className="px-1">Nothing waiting. What listeners report from the player or Profile shows here.</Text>
+        ) : (
+          problems.data.map((item) => <ProblemCard key={item.id} item={item} />)
         )}
       </ScrollView>
     </CloudBackground>
@@ -79,6 +93,31 @@ function ThemeCard() {
             { onSuccess: () => toast.show({ label: 'Theme saved' }), onError: (e) => toast.show({ variant: 'danger', label: getErrorMessage(e) }) },
           )
         }
+      />
+    </GlassCard>
+  );
+}
+
+function ProblemCard({ item }: { item: ProblemReportItem }) {
+  const { toast } = useToast();
+  const resolve = useResolveProblemReport();
+  const reason = PROBLEM_REASONS.find((r) => r.id === item.reason)?.label ?? item.reason;
+  return (
+    <GlassCard className="gap-2.5 p-4">
+      <Text className="text-[13px] font-semibold text-danger">{reason}</Text>
+      <Text variant="caption">{[item.documentTitle, item.voiceId, item.email].filter(Boolean).join(' · ')}</Text>
+      {item.text ? (
+        <View className="rounded-xl bg-surface-secondary p-3">
+          <Text className="text-[14px] leading-[21px]">{item.text}</Text>
+        </View>
+      ) : null}
+      {item.note ? <Text variant="caption">“{item.note}”</Text> : null}
+      <PrimaryButton
+        label="Done"
+        size="md"
+        variant="secondary"
+        isDisabled={resolve.isPending}
+        onPress={() => resolve.mutate(item.id, { onError: (e) => toast.show({ variant: 'danger', label: getErrorMessage(e) }) })}
       />
     </GlassCard>
   );

@@ -121,7 +121,8 @@ export const LEGAL: Record<LegalDocId, LegalDoc> = {
         title: 'How we use it',
         paragraphs: [
           'To run voiceCraftee: to read your content aloud, remember where you are, show your progress and keep your account secure. We do not sell your data, and what you import is never used for ads.',
-          'On the Free plan, Google AdMob shows ads and may use your device’s advertising ID and approximate location to choose them and measure them. Where the law requires it (for example in the EU and UK), the app asks for your consent first, and you can change your choice in Studio under “Ad privacy choices”. Paid plans show no ads.'
+          'On the Free plan, Google AdMob shows ads and may use your device’s advertising ID and approximate location to choose them and measure them. Where the law requires it (for example in the EU and UK), the app asks for your consent first, and you can change your choice in Studio under “Ad privacy choices”. Paid plans show no ads.',
+          'If you report a problem with something the AI made, we keep your report, your note, the line it’s about and your email so we can look into it. Reports are deleted when your account is.'
         ],
       },
       {

@@ -28,7 +28,7 @@ export function CommunitySettings() {
         <SettingsRow icon={<Ban size={19} color={t.foreground} />} label="Blocked writers" onPress={() => setSheet('blocks')} />
         <SettingsRow icon={<ScrollText size={19} color={t.foreground} />} label="Community rules" onPress={() => router.push('/legal/community')} />
         {profile.data?.isAdmin ? (
-          <SettingsRow icon={<ShieldCheck size={19} color={t.foreground} />} label="Community review" detail="Reported posts and the contest theme" onPress={() => router.push('/community/review')} />
+          <SettingsRow icon={<ShieldCheck size={19} color={t.foreground} />} label="Community review" detail="Reported posts, AI problems, the contest theme" onPress={() => router.push('/community/review')} />
         ) : null}
       </SettingsSection>
 

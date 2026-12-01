@@ -1,4 +1,4 @@
-import { Globe, Highlighter, MessageSquareQuote, Send } from 'lucide-react-native';
+import { Flag, Globe, Highlighter, MessageSquareQuote, Send } from 'lucide-react-native';
 import { View } from 'react-native';
 
 import { ActionSheet, SheetAction } from '@/components/ui/action-sheet';
@@ -8,6 +8,7 @@ import { useLineShare } from '@/features/expression/hooks/use-line-share';
 import type { Range } from '@/features/expression/lib/marks';
 import { quoted } from '@/features/expression/lib/quote';
 import type { ReaderChunk } from '@/features/library/types';
+import type { ProblemTarget } from '@/features/problem-reports/api';
 import { useTokens } from '@/lib/use-tokens';
 
 import { usePlayerUi, type LineRef } from '../store/player-ui.store';
@@ -26,20 +27,26 @@ interface LineMoreSheetProps {
   line: LineRef | null;
   onClose: () => void;
   onDescribe: (target: DescribeTarget) => void;
+  onReport: (target: ProblemTarget) => void;
 }
 
-/** The rest of what a tapped line can do: describe it, choose some of its words, send it, post it */
-export function LineMoreSheet({ line, onClose, onDescribe }: LineMoreSheetProps) {
+// What the server keeps of a reported line
+const REPORTED_TEXT_MAX = 1000;
+
+/** The rest of what a tapped line can do: describe it, choose some of its words, send it, post it, report it */
+export function LineMoreSheet({ line, onClose, onDescribe, onReport }: LineMoreSheetProps) {
   return (
     <ActionSheet visible={!!line} onClose={onClose} title="This line">
-      {line ? <Body line={line} onClose={onClose} onDescribe={onDescribe} /> : null}
+      {line ? <Body line={line} onClose={onClose} onDescribe={onDescribe} onReport={onReport} /> : null}
     </ActionSheet>
   );
 }
 
-function Body({ line, onClose, onDescribe }: LineMoreSheetProps & { line: LineRef }) {
+function Body({ line, onClose, onDescribe, onReport }: LineMoreSheetProps & { line: LineRef }) {
   const t = useTokens();
   const chunk = usePlayerStore((s) => s.chunks[line.chunkIndex]);
+  const documentId = usePlayerStore((s) => s.documentId);
+  const voiceId = usePlayerStore((s) => s.voiceId);
   const share = useLineShare(line.chunkIndex);
   const sentence = chunk?.sentences[line.sentenceIndex];
   if (!chunk || !sentence) return null;
@@ -86,6 +93,20 @@ function Body({ line, onClose, onDescribe }: LineMoreSheetProps & { line: LineRe
           }}
         />
       ) : null}
+      <SheetAction
+        icon={<Flag size={18} color={t.muted} />}
+        label="Report a problem with this line"
+        detail="Offensive, or read wrongly"
+        onPress={() => {
+          onClose();
+          onReport({
+            documentId: documentId ?? undefined,
+            chunkIndex: line.chunkIndex,
+            voiceId: voiceId ?? undefined,
+            text: chunk.text.slice(range.start, range.end).trim().slice(0, REPORTED_TEXT_MAX),
+          });
+        }}
+      />
     </View>
   );
 }
